@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-deep-950: #041418;
+  --color-deep-900: #062028;
+  --color-deep-800: #0b3d4c;
+  --color-deep-700: #0e4f5f;
+  --color-deep-600: #14647a;
+  --color-teal-400: #2fb6a8;
+  --color-teal-300: #7fe7c4;
+  --color-sand-300: #f4e3c1;
+  --color-sand-200: #f8ecd6;
+  --color-sun-400: #ffb84d;
+  --color-sun-500: #ff7a3d;
+  --color-tide-rising: #4fd68c;
+  --color-tide-falling: #ff8a65;
+  --font-display: "Georgia", "Iowan Old Style", serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-deep-950 text-sand-200 antialiased m-0;
+  background-image:
+    radial-gradient(ellipse at top, rgba(47, 182, 168, 0.08), transparent 60%),
+    linear-gradient(180deg, #041418 0%, #062028 100%);
+  min-height: 100vh;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+::selection {
+  background: var(--color-teal-400);
+  color: var(--color-deep-950);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-deep-700);
+  border-radius: 999px;
+}

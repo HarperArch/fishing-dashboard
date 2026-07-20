@@ -1,0 +1,133 @@
+import { useEffect, useState } from 'react';
+import { fetchWeather, fetchMarine, nearestHourIndex, weatherCodeDescriptions, type WeatherData, type MarineData } from './api/openMeteo';
+import { findNearestTideStation, fetchTidePredictions, type TideEvent, type TideStation } from './api/noaaTides';
+import { getSolunarTimes, getMoonPhase, type SolunarResult, type MoonPhaseInfo } from './solunar';
+import type { Coordinates } from '../types';
+
+export type PressureTrend = 'rising' | 'falling' | 'steady';
+
+export interface ConditionsSnapshot {
+  now: {
+    airTempF: number;
+    weatherDescription: string;
+    precipProbability: number;
+    windSpeedMph: number;
+    windGustMph: number;
+    windDirectionDeg: number;
+    pressureMb: number;
+    pressureTrend: PressureTrend;
+    waveHeightFt: number;
+    swellPeriodS: number;
+    seaSurfaceTempF: number;
+  };
+  sunrise: Date;
+  sunset: Date;
+  tides: TideEvent[];
+  tideStation: TideStation | null;
+  tideStationDistanceMiles: number | null;
+  solunar: SolunarResult;
+  moon: MoonPhaseInfo;
+}
+
+interface UseConditionsResult {
+  data: ConditionsSnapshot | null;
+  loading: boolean;
+  errors: { weather?: string; marine?: string; tides?: string };
+}
+
+const mToFt = (m: number) => m * 3.28084;
+const cToF = (c: number) => (c * 9) / 5 + 32;
+
+export function useConditions(coords: Coordinates | null): UseConditionsResult {
+  const [data, setData] = useState<ConditionsSnapshot | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<UseConditionsResult['errors']>({});
+
+  useEffect(() => {
+    if (!coords) return;
+    let cancelled = false;
+    setLoading(true);
+    setErrors({});
+
+    (async () => {
+      const now = new Date();
+      const results = await Promise.allSettled([
+        fetchWeather(coords.lat, coords.lon),
+        fetchMarine(coords.lat, coords.lon),
+        findNearestTideStation(coords.lat, coords.lon).then(({ station, distanceMiles }) =>
+          fetchTidePredictions(station.id, now).then((tides) => ({ tides, station, distanceMiles }))
+        ),
+      ]);
+
+      if (cancelled) return;
+
+      const [weatherRes, marineRes, tideRes] = results;
+      const nextErrors: UseConditionsResult['errors'] = {};
+
+      const weather: WeatherData | null = weatherRes.status === 'fulfilled' ? weatherRes.value : null;
+      if (weatherRes.status === 'rejected') nextErrors.weather = String(weatherRes.reason?.message ?? weatherRes.reason);
+
+      const marine: MarineData | null = marineRes.status === 'fulfilled' ? marineRes.value : null;
+      if (marineRes.status === 'rejected') nextErrors.marine = String(marineRes.reason?.message ?? marineRes.reason);
+
+      let tides: TideEvent[] = [];
+      let tideStation: TideStation | null = null;
+      let tideStationDistanceMiles: number | null = null;
+      if (tideRes.status === 'fulfilled') {
+        tides = tideRes.value.tides;
+        tideStation = tideRes.value.station;
+        tideStationDistanceMiles = tideRes.value.distanceMiles;
+      } else {
+        nextErrors.tides = String(tideRes.reason?.message ?? tideRes.reason);
+      }
+
+      setErrors(nextErrors);
+
+      if (!weather) {
+        setData(null);
+        setLoading(false);
+        return;
+      }
+
+      const idx = nearestHourIndex(weather.hourly.time, now);
+      const pressureNow = weather.hourly.pressureMsl[idx];
+      const pressure3hAgo = weather.hourly.pressureMsl[Math.max(0, idx - 3)];
+      const delta = pressureNow - pressure3hAgo;
+      const pressureTrend: PressureTrend = delta > 0.7 ? 'rising' : delta < -0.7 ? 'falling' : 'steady';
+
+      const marineIdx = marine ? nearestHourIndex(marine.hourly.time, now) : -1;
+
+      const snapshot: ConditionsSnapshot = {
+        now: {
+          airTempF: weather.hourly.temperature2m[idx],
+          weatherDescription: weatherCodeDescriptions[weather.hourly.weatherCode[idx]] ?? 'Unknown',
+          precipProbability: weather.hourly.precipitationProbability[idx],
+          windSpeedMph: weather.hourly.windSpeed10m[idx],
+          windGustMph: weather.hourly.windGusts10m[idx],
+          windDirectionDeg: weather.hourly.windDirection10m[idx],
+          pressureMb: pressureNow,
+          pressureTrend,
+          waveHeightFt: marine && marineIdx >= 0 ? mToFt(marine.hourly.waveHeightM[marineIdx]) : 0,
+          swellPeriodS: marine && marineIdx >= 0 ? marine.hourly.swellWavePeriodS[marineIdx] : 0,
+          seaSurfaceTempF: marine && marineIdx >= 0 ? cToF(marine.hourly.seaSurfaceTempC[marineIdx]) : 0,
+        },
+        sunrise: new Date(weather.daily.sunrise),
+        sunset: new Date(weather.daily.sunset),
+        tides,
+        tideStation,
+        tideStationDistanceMiles,
+        solunar: getSolunarTimes(now, coords.lat, coords.lon),
+        moon: getMoonPhase(now),
+      };
+
+      setData(snapshot);
+      setLoading(false);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [coords?.lat, coords?.lon]);
+
+  return { data, loading, errors };
+}
