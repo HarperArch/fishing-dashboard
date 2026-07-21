@@ -14,7 +14,7 @@ export function Layout() {
     <div className="flex min-h-svh flex-col">
       <header className="sticky top-0 z-20 border-b border-deep-800 bg-deep-950/90 backdrop-blur px-4 py-3">
         <h1 className="font-display text-lg tracking-wide text-sand-200">
-          🎣 Dad's Fishing Dashboard
+          🎣 Shel's Fishing Dashboard
         </h1>
       </header>
 

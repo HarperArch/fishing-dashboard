@@ -3,33 +3,30 @@ import { Send, ExternalLink, ShieldAlert } from 'lucide-react';
 import type { ChatMessage } from '../types';
 import { newId } from '../lib/storage';
 
-interface ApiResponse {
-  answer?: string;
-  sources?: { url: string; title: string }[];
-  error?: string;
-}
+const SOURCES_MARKER = ' SOURCES ';
 
 export function Regulations() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, loading]);
+  }, [messages, streaming]);
 
   const send = async () => {
     const text = input.trim();
-    if (!text || loading) return;
+    if (!text || streaming) return;
 
     const userMsg: ChatMessage = { id: newId(), role: 'user', content: text, createdAt: new Date().toISOString() };
     const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
+    const assistantId = newId();
+    setMessages([...nextMessages, { id: assistantId, role: 'assistant', content: '', createdAt: new Date().toISOString() }]);
     setInput('');
     setError(null);
-    setLoading(true);
+    setStreaming(true);
 
     try {
       const res = await fetch('/api/regulations-chat', {
@@ -37,17 +34,39 @@ export function Regulations() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ messages: nextMessages.map((m) => ({ role: m.role, content: m.content })) }),
       });
-      const data: ApiResponse = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error ?? 'Request failed');
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error ?? 'Request failed');
+      }
 
-      setMessages((prev) => [
-        ...prev,
-        { id: newId(), role: 'assistant', content: data.answer ?? '', sources: data.sources, createdAt: new Date().toISOString() },
-      ]);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let full = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        full += decoder.decode(value, { stream: true });
+
+        const markerIdx = full.indexOf(SOURCES_MARKER);
+        const displayText = markerIdx >= 0 ? full.slice(0, markerIdx) : full;
+        setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: displayText } : m)));
+      }
+
+      const markerIdx = full.indexOf(SOURCES_MARKER);
+      if (markerIdx >= 0) {
+        try {
+          const sources = JSON.parse(full.slice(markerIdx + SOURCES_MARKER.length));
+          setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, sources } : m)));
+        } catch {
+          // malformed trailer — leave the answer text as-is, just no source links
+        }
+      }
     } catch {
       setError("Couldn't reach the regulations assistant. Check your connection and try again.");
+      setMessages((prev) => prev.filter((m) => m.id !== assistantId));
     } finally {
-      setLoading(false);
+      setStreaming(false);
     }
   };
 
@@ -71,7 +90,9 @@ export function Regulations() {
                 m.role === 'user' ? 'bg-teal-400 text-deep-950' : 'bg-deep-900/70 border border-deep-700 text-sand-200'
               }`}
             >
-              <p className="whitespace-pre-wrap">{m.content}</p>
+              <p className="whitespace-pre-wrap">
+                {m.content || (streaming ? 'Checking official sources…' : '')}
+              </p>
               {m.sources && m.sources.length > 0 && (
                 <div className="mt-2 pt-2 border-t border-deep-700/60 space-y-1">
                   {m.sources.map((s) => (
@@ -91,7 +112,6 @@ export function Regulations() {
             </div>
           </div>
         ))}
-        {loading && <p className="text-sm text-sand-200/40">Checking official sources…</p>}
         {error && <p className="text-sm text-sun-400">{error}</p>}
         <div ref={bottomRef} />
       </div>
@@ -106,7 +126,7 @@ export function Regulations() {
         />
         <button
           onClick={send}
-          disabled={loading || !input.trim()}
+          disabled={streaming || !input.trim()}
           className="flex items-center justify-center rounded-full bg-teal-400 w-10 h-10 shrink-0 text-deep-950 disabled:opacity-40"
         >
           <Send size={16} />
