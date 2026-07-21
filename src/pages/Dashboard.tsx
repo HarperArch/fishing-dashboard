@@ -98,9 +98,14 @@ export function Dashboard() {
             <p>{speciesInfo.behavior}</p>
             <p><span className="text-sand-200/50">Best tides: </span>{speciesInfo.bestTides}</p>
             <p><span className="text-sand-200/50">Go-to baits: </span>{speciesInfo.goToBaits}</p>
-            <Link to="/chat" className="inline-block text-teal-300 underline text-sm pt-1">
-              Ask about size/bag limits, season, or technique →
-            </Link>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+              <Link to="/chat" className="text-teal-300 underline text-sm">
+                Ask about size/bag limits, season, or technique →
+              </Link>
+              <Link to="/reference" className="text-sand-200/50 underline text-sm">
+                Offline reference (no signal)
+              </Link>
+            </div>
           </div>
         )}
       </section>

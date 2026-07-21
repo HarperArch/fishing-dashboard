@@ -6,30 +6,33 @@ export interface ReportSource {
 }
 
 // Curated real, existing report sources — not a scraped/fabricated feed.
+// URLs verified directly (not guessed) — myfwc.com only publishes forecast
+// pages for freshwater, so saltwater conditions are covered by this app's
+// own dashboard instead of an FWC link here.
 export const REPORT_SOURCES: ReportSource[] = [
   {
-    name: 'FWC Fishing Forecast',
-    url: 'https://myfwc.com/fishing/saltwater/recreational/fishing-forecast/',
-    region: 'Statewide',
-    description: "Florida Fish and Wildlife's own regional saltwater forecast pages, updated regularly.",
+    name: 'Florida Sportsman — Northeast Reports',
+    url: 'https://www.floridasportsman.com/listing/regions-northeast/394209',
+    region: 'Northeast FL (Fernandina to Flagler)',
+    description: 'Regional reports and forecasts covering Nassau Sound, Jacksonville, and the surrounding Northeast coast.',
   },
   {
-    name: 'Florida Sportsman Fishing Reports',
-    url: 'https://www.floridasportsman.com/category/fishing-reports/',
+    name: 'FWC Saltwater Recreational Hub',
+    url: 'https://myfwc.com/fishing/saltwater/recreational/',
     region: 'Statewide',
-    description: 'Long-running regional fishing report roundups from Florida Sportsman magazine.',
+    description: "Florida Fish and Wildlife's official saltwater fishing hub — licenses, regulations, and species info.",
   },
   {
-    name: 'The Hull Truth — Florida Fishing Reports Forum',
-    url: 'https://www.thehulltruth.com/florida-fishing-reports/',
+    name: 'The Hull Truth — Florida & Georgia Forum',
+    url: 'https://www.thehulltruth.com/florida-georgia-32/',
     region: 'Statewide',
     description: 'Active angler forum with day-to-day, spot-specific reports posted by local boaters.',
   },
   {
-    name: 'BD Outdoors Fishing Reports',
-    url: 'https://www.bdoutdoors.com/forums/fishing-reports/',
-    region: 'Gulf & Atlantic',
-    description: 'Community fishing report threads, includes Florida Gulf and Atlantic coast activity.',
+    name: 'BD Outdoors — Florida Sport Fishing Reports',
+    url: 'https://www.bdoutdoors.com/forums/forum/florida-sport-fishing-reports/',
+    region: 'Statewide',
+    description: 'Community fishing report threads covering Florida Gulf and Atlantic coast activity.',
   },
   {
     name: 'Local Tackle Shop Reports (search)',

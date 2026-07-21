@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { Send, ExternalLink, ShieldAlert } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Send, ExternalLink, ShieldAlert, WifiOff } from 'lucide-react';
 import type { ChatMessage } from '../types';
 import { newId } from '../lib/storage';
 
@@ -77,10 +78,18 @@ export function FishingChat() {
 
   return (
     <div className="flex flex-col h-[calc(100svh-9rem)]">
-      <div className="flex items-start gap-2 rounded-xl border border-deep-700 bg-deep-900/50 p-3 mb-3 text-xs text-sand-200/60">
+      <div className="flex items-start gap-2 rounded-xl border border-deep-700 bg-deep-900/50 p-3 mb-2 text-xs text-sand-200/60">
         <ShieldAlert size={15} className="shrink-0 mt-0.5 text-sun-400" />
         <p>Ask about technique, species, gear, or regulations. Regulation answers are looked up live from official Florida (FWC) sources and cited below the reply — always verify before keeping a fish. Florida saltwater/intercoastal only.</p>
       </div>
+
+      <Link
+        to="/reference"
+        className="flex items-center gap-1.5 text-xs text-sand-200/50 hover:text-sand-200/80 mb-3"
+      >
+        <WifiOff size={12} />
+        No signal? View the offline regulations reference →
+      </Link>
 
       <div className="flex-1 overflow-y-auto space-y-3 pb-3">
         {messages.length === 0 && (
