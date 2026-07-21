@@ -5,7 +5,7 @@ import path from 'path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const sourcePath = path.join(__dirname, 'icon-source', 'IMG_2376.jpg');
+const sourcePath = path.join(__dirname, 'icon-source', '7034C602-96DC-4265-A88E-8410E7008878_1_201_a.jpeg');
 const outDir = path.join(root, 'public', 'icons');
 
 mkdirSync(outDir, { recursive: true });
