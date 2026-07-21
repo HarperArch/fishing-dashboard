@@ -29,6 +29,11 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Take over immediately on update instead of waiting for every open
+        // tab to close — otherwise a shipped fix silently doesn't take
+        // effect until the user fully quits and reopens the app.
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
         // Live conditions/tide/reg data must stay live — never serve stale API
         // responses from cache while offline-first caches the app shell.

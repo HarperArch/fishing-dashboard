@@ -3,7 +3,8 @@ import { Send, ExternalLink, ShieldAlert } from 'lucide-react';
 import type { ChatMessage } from '../types';
 import { newId } from '../lib/storage';
 
-const SOURCES_MARKER = ' SOURCES ';
+const RESET_MARKER = '[[FISH_RESET]]';
+const SOURCES_MARKER = '[[FISH_SOURCES]]';
 
 export function FishingChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -48,15 +49,19 @@ export function FishingChat() {
         if (done) break;
         full += decoder.decode(value, { stream: true });
 
-        const markerIdx = full.indexOf(SOURCES_MARKER);
-        const displayText = markerIdx >= 0 ? full.slice(0, markerIdx) : full;
+        const sourcesIdx = full.indexOf(SOURCES_MARKER);
+        const beforeSources = sourcesIdx >= 0 ? full.slice(0, sourcesIdx) : full;
+        // Only show text after the last reset — anything before it was
+        // narration ahead of a tool call, not the final answer.
+        const lastReset = beforeSources.lastIndexOf(RESET_MARKER);
+        const displayText = lastReset >= 0 ? beforeSources.slice(lastReset + RESET_MARKER.length) : beforeSources;
         setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, content: displayText } : m)));
       }
 
-      const markerIdx = full.indexOf(SOURCES_MARKER);
-      if (markerIdx >= 0) {
+      const sourcesIdx = full.indexOf(SOURCES_MARKER);
+      if (sourcesIdx >= 0) {
         try {
-          const sources = JSON.parse(full.slice(markerIdx + SOURCES_MARKER.length));
+          const sources = JSON.parse(full.slice(sourcesIdx + SOURCES_MARKER.length));
           setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, sources } : m)));
         } catch {
           // malformed trailer — leave the answer text as-is, just no source links
@@ -86,11 +91,11 @@ export function FishingChat() {
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
-              className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
+              className={`min-w-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
                 m.role === 'user' ? 'bg-teal-400 text-deep-950' : 'bg-deep-900/70 border border-deep-700 text-sand-200'
               }`}
             >
-              <p className="whitespace-pre-wrap">
+              <p className="whitespace-pre-wrap break-words">
                 {m.content || (streaming ? 'Thinking…' : '')}
               </p>
               {m.sources && m.sources.length > 0 && (
