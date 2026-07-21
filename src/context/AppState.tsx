@@ -6,9 +6,9 @@ import { buildPresetGearLists } from '../lib/gearPresets';
 const DEFAULT_SPOTS: Spot[] = [
   {
     id: newId(),
-    name: 'Sample Intercoastal Dock',
-    type: 'dock',
-    coords: { lat: 27.9506, lon: -82.4572 },
+    name: 'Nassau Sound',
+    type: 'inlet',
+    coords: { lat: 30.502, lon: -81.436 },
     notes: 'Placeholder spot — edit or delete and add your real go-to spots.',
     createdAt: new Date().toISOString(),
   },

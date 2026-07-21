@@ -39,7 +39,7 @@ export function SpotsMap({
   onPick?: (lat: number, lon: number) => void;
   center?: [number, number];
 }) {
-  const defaultCenter: [number, number] = center ?? (spots[0] ? [spots[0].coords.lat, spots[0].coords.lon] : [27.9506, -82.4572]);
+  const defaultCenter: [number, number] = center ?? (spots[0] ? [spots[0].coords.lat, spots[0].coords.lon] : [30.502, -81.436]);
 
   return (
     <div className="h-64 w-full overflow-hidden rounded-xl border border-deep-700">
