@@ -5,7 +5,7 @@ import { newId } from '../lib/storage';
 
 const SOURCES_MARKER = ' SOURCES ';
 
-export function Regulations() {
+export function FishingChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
@@ -29,7 +29,7 @@ export function Regulations() {
     setStreaming(true);
 
     try {
-      const res = await fetch('/api/regulations-chat', {
+      const res = await fetch('/api/fishing-chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ messages: nextMessages.map((m) => ({ role: m.role, content: m.content })) }),
@@ -63,7 +63,7 @@ export function Regulations() {
         }
       }
     } catch {
-      setError("Couldn't reach the regulations assistant. Check your connection and try again.");
+      setError("Couldn't reach the fishing assistant. Check your connection and try again.");
       setMessages((prev) => prev.filter((m) => m.id !== assistantId));
     } finally {
       setStreaming(false);
@@ -74,13 +74,13 @@ export function Regulations() {
     <div className="flex flex-col h-[calc(100svh-9rem)]">
       <div className="flex items-start gap-2 rounded-xl border border-deep-700 bg-deep-900/50 p-3 mb-3 text-xs text-sand-200/60">
         <ShieldAlert size={15} className="shrink-0 mt-0.5 text-sun-400" />
-        <p>Answers are looked up live from official Florida (FWC) sources and cited below each reply — always verify before keeping a fish. Florida saltwater only.</p>
+        <p>Ask about technique, species, gear, or regulations. Regulation answers are looked up live from official Florida (FWC) sources and cited below the reply — always verify before keeping a fish. Florida saltwater/intercoastal only.</p>
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-3 pb-3">
         {messages.length === 0 && (
           <p className="text-center text-sm text-sand-200/40 py-8">
-            Ask about size limits, bag limits, seasons, or license requirements — e.g. "What's the slot size for redfish right now?"
+            Ask anything about Florida saltwater fishing — "What's the slot size for redfish right now?", "Best lure for snook at night?", "Why does moving tide matter?"
           </p>
         )}
         {messages.map((m) => (
@@ -91,7 +91,7 @@ export function Regulations() {
               }`}
             >
               <p className="whitespace-pre-wrap">
-                {m.content || (streaming ? 'Checking official sources…' : '')}
+                {m.content || (streaming ? 'Thinking…' : '')}
               </p>
               {m.sources && m.sources.length > 0 && (
                 <div className="mt-2 pt-2 border-t border-deep-700/60 space-y-1">
@@ -121,7 +121,7 @@ export function Regulations() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && send()}
-          placeholder="Ask a regulations question…"
+          placeholder="Ask about fishing…"
           className="flex-1 rounded-full border border-deep-700 bg-deep-900 px-4 py-2.5 text-sm text-sand-200 placeholder:text-sand-200/30"
         />
         <button

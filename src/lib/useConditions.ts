@@ -11,6 +11,7 @@ export interface ConditionsSnapshot {
     airTempF: number;
     weatherDescription: string;
     precipProbability: number;
+    recentRainfallMm: number;
     windSpeedMph: number;
     windGustMph: number;
     windDirectionDeg: number;
@@ -27,6 +28,12 @@ export interface ConditionsSnapshot {
   tideStationDistanceMiles: number | null;
   solunar: SolunarResult;
   moon: MoonPhaseInfo;
+  /** Hourly forecast for today, used to score bite windows across the day rather than just "now". */
+  hourly: {
+    time: Date[];
+    windSpeedMph: number[];
+    pressureMb: number[];
+  };
 }
 
 interface UseConditionsResult {
@@ -97,11 +104,18 @@ export function useConditions(coords: Coordinates | null): UseConditionsResult {
 
       const marineIdx = marine ? nearestHourIndex(marine.hourly.time, now) : -1;
 
+      // Sum actual precipitation (not just probability) over the trailing 24h.
+      let recentRainfallMm = 0;
+      for (let i = Math.max(0, idx - 24); i <= idx; i++) {
+        recentRainfallMm += weather.hourly.precipitationMm[i] ?? 0;
+      }
+
       const snapshot: ConditionsSnapshot = {
         now: {
           airTempF: weather.hourly.temperature2m[idx],
           weatherDescription: weatherCodeDescriptions[weather.hourly.weatherCode[idx]] ?? 'Unknown',
           precipProbability: weather.hourly.precipitationProbability[idx],
+          recentRainfallMm,
           windSpeedMph: weather.hourly.windSpeed10m[idx],
           windGustMph: weather.hourly.windGusts10m[idx],
           windDirectionDeg: weather.hourly.windDirection10m[idx],
@@ -118,6 +132,11 @@ export function useConditions(coords: Coordinates | null): UseConditionsResult {
         tideStationDistanceMiles,
         solunar: getSolunarTimes(now, coords.lat, coords.lon),
         moon: getMoonPhase(now),
+        hourly: {
+          time: weather.hourly.time.map((t) => new Date(t)),
+          windSpeedMph: weather.hourly.windSpeed10m,
+          pressureMb: weather.hourly.pressureMsl,
+        },
       };
 
       setData(snapshot);

@@ -1,10 +1,10 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Waves, MapPin, MessageCircleQuestion, BookMarked, Backpack } from 'lucide-react';
+import { Waves, MapPin, MessageCircle, BookMarked, Backpack } from 'lucide-react';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: Waves, end: true },
   { to: '/spots', label: 'Spots', icon: MapPin },
-  { to: '/regulations', label: 'Regs', icon: MessageCircleQuestion },
+  { to: '/chat', label: 'Chat', icon: MessageCircle },
   { to: '/log', label: 'Log', icon: BookMarked },
   { to: '/gear', label: 'Gear', icon: Backpack },
 ];

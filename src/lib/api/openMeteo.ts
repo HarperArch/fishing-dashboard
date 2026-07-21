@@ -3,6 +3,7 @@ export interface WeatherData {
     time: string[];
     temperature2m: number[];
     precipitationProbability: number[];
+    precipitationMm: number[];
     pressureMsl: number[];
     windSpeed10m: number[];
     windGusts10m: number[];
@@ -32,7 +33,7 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherDat
   url.searchParams.set('longitude', String(lon));
   url.searchParams.set(
     'hourly',
-    'temperature_2m,precipitation_probability,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code'
+    'temperature_2m,precipitation_probability,precipitation,pressure_msl,wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code'
   );
   url.searchParams.set('daily', 'sunrise,sunset');
   url.searchParams.set('temperature_unit', 'fahrenheit');
@@ -50,6 +51,7 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherDat
       time: json.hourly.time,
       temperature2m: json.hourly.temperature_2m,
       precipitationProbability: json.hourly.precipitation_probability,
+      precipitationMm: json.hourly.precipitation,
       pressureMsl: json.hourly.pressure_msl,
       windSpeed10m: json.hourly.wind_speed_10m,
       windGusts10m: json.hourly.wind_gusts_10m,

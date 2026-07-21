@@ -1,11 +1,14 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 import { useConditions } from '../lib/useConditions';
 import { computeVerdict } from '../lib/verdict';
+import { computeBiteTimeline } from '../lib/biteTimeline';
 import { VerdictWidget } from '../components/VerdictWidget';
 import { TideChart } from '../components/TideChart';
 import { ConditionsGrid } from '../components/ConditionsGrid';
+import { BiteTimeline } from '../components/BiteTimeline';
 import { WaterQualityBanner } from '../components/WaterQualityBanner';
 import { SpeciesPicker } from '../components/SpeciesPicker';
 import { getSpeciesInfo } from '../lib/speciesData';
@@ -14,6 +17,7 @@ export function Dashboard() {
   const { spots, activeSpot, setActiveSpotId, selectedSpecies, setSelectedSpecies } = useAppState();
   const { data, loading, errors } = useConditions(activeSpot?.coords ?? null);
   const verdict = computeVerdict(data);
+  const biteTimeline = useMemo(() => (data ? computeBiteTimeline(data) : []), [data]);
   const speciesInfo = selectedSpecies ? getSpeciesInfo(selectedSpecies) : null;
 
   if (!activeSpot) {
@@ -57,6 +61,11 @@ export function Dashboard() {
           <VerdictWidget verdict={verdict} />
 
           <section>
+            <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-2">Next several hours</h2>
+            <BiteTimeline hours={biteTimeline} />
+          </section>
+
+          <section>
             <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-2">Tide</h2>
             <div className="rounded-xl border border-deep-700 bg-deep-900/50 p-3.5">
               <TideChart tides={data.tides} />
@@ -89,8 +98,8 @@ export function Dashboard() {
             <p>{speciesInfo.behavior}</p>
             <p><span className="text-sand-200/50">Best tides: </span>{speciesInfo.bestTides}</p>
             <p><span className="text-sand-200/50">Go-to baits: </span>{speciesInfo.goToBaits}</p>
-            <Link to="/regulations" className="inline-block text-teal-300 underline text-sm pt-1">
-              Check current size/bag limits &amp; season →
+            <Link to="/chat" className="inline-block text-teal-300 underline text-sm pt-1">
+              Ask about size/bag limits, season, or technique →
             </Link>
           </div>
         )}
