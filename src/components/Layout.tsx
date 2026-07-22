@@ -17,9 +17,9 @@ export function Layout() {
 
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-deep-800 bg-deep-950/90 backdrop-blur px-4 py-3">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-deep-800 bg-deep-950/90 backdrop-blur px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <h1 className="font-display text-lg tracking-wide text-sand-200">
-          🎣 Shel's Fishing Dashboard
+          🎣 Reel-ality Check
         </h1>
         <UserButton />
       </header>

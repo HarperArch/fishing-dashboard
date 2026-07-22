@@ -21,7 +21,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
-        name: "Shel's Fishing Dashboard",
+        name: 'Reel-ality Check',
         short_name: 'Fishing',
         description: 'Daily saltwater & intercoastal fishing conditions, spots, regs, and catch log for Florida.',
         theme_color: '#0b3d4c',
