@@ -1,4 +1,4 @@
-import { getSql, jsonResponse, errorResponse, requireUserId } from './_shared';
+import { getSql, jsonResponse, errorResponse, requireUserId } from './_shared.js';
 
 export const config = { runtime: 'nodejs' };
 

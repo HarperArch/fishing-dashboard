@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { errorResponse, jsonResponse, parseImageDataUrl, requireUserId } from './_shared';
+import { errorResponse, jsonResponse, parseImageDataUrl, requireUserId } from './_shared.js';
 
 // Node runtime (not edge): uses node:crypto for the upload checksum.
 export const config = { runtime: 'nodejs' };

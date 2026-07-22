@@ -1,5 +1,5 @@
 import { put } from '@vercel/blob';
-import { getSql, jsonResponse, errorResponse, parseImageDataUrl, requireUserId } from './_shared';
+import { getSql, jsonResponse, errorResponse, parseImageDataUrl, requireUserId } from './_shared.js';
 
 export const config = { runtime: 'nodejs' };
 

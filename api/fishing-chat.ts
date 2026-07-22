@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { errorResponse, requireUserId } from './_shared';
+import { errorResponse, requireUserId } from './_shared.js';
 
 // Node runtime (not edge): the Anthropic SDK's credential-resolution code
 // pulls in node:fs/node:path, which the edge bundler can't resolve.
