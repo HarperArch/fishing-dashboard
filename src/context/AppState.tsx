@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useMemo, useEffect, type ReactNode } from 'react';
-import type { Spot, CatchLogEntry, GearList, GearItem } from '../types';
+import type { Spot, CatchLogEntry, GearList, GearItem, ChatMessage } from '../types';
 import { storage } from '../lib/storage';
 import { useAuthedFetch } from '../lib/useAuthedFetch';
 
@@ -20,6 +20,12 @@ interface AppStateValue {
   // curated Species ids, since the picker draws from the full regs database.
   selectedSpecies: string | null;
   setSelectedSpecies: (id: string | null) => void;
+
+  // Lives only in memory for the app's lifetime — persists across tab
+  // switches (no remount) but resets on a full reload, matching a "new"
+  // conversation each time the app is opened fresh.
+  chatMessages: ChatMessage[];
+  setChatMessages: (updater: ChatMessage[] | ((prev: ChatMessage[]) => ChatMessage[])) => void;
 
   catchLog: CatchLogEntry[];
   addCatch: (entry: Omit<CatchLogEntry, 'id' | 'photoUrl'> & { photoDataUrl?: string }) => Promise<void>;
@@ -48,6 +54,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     storage.read(storage.keys.activeSpotId, null as string | null)
   );
   const [selectedSpecies, setSelectedSpeciesState] = useState<string | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [catchLog, setCatchLog] = useState<CatchLogEntry[]>([]);
   const [gearLists, setGearLists] = useState<GearList[]>([]);
 
@@ -221,6 +228,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     activeSpot,
     selectedSpecies,
     setSelectedSpecies,
+    chatMessages,
+    setChatMessages,
     catchLog,
     addCatch,
     removeCatch,

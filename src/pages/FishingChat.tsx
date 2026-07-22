@@ -5,15 +5,25 @@ import { Send, ExternalLink, ShieldAlert, WifiOff } from 'lucide-react';
 import type { ChatMessage } from '../types';
 import { newId } from '../lib/storage';
 import { useAuthedFetch } from '../lib/useAuthedFetch';
+import { useAppState } from '../context/AppState';
 
 const RESET_MARKER = '[[FISH_RESET]]';
 const SOURCES_MARKER = '[[FISH_SOURCES]]';
+
+// The assistant writes light markdown (bold via **text**); render just that
+// rather than pulling in a full markdown library for one construct.
+function renderContent(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part
+  );
+}
 
 export function FishingChat() {
   const { user } = useUser();
   const authedFetch = useAuthedFetch();
   const [searchParams] = useSearchParams();
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const { chatMessages: messages, setChatMessages: setMessages } = useAppState();
   const [input, setInput] = useState(() => searchParams.get('q') ?? '');
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,7 +125,7 @@ export function FishingChat() {
               }`}
             >
               <p className="whitespace-pre-wrap break-words">
-                {m.content || (streaming ? 'Thinking…' : '')}
+                {m.content ? renderContent(m.content) : streaming ? 'Thinking…' : ''}
               </p>
               {m.sources && m.sources.length > 0 && (
                 <div className="mt-2 pt-2 border-t border-deep-700/60 space-y-1">
