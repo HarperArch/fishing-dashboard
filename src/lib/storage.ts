@@ -19,7 +19,6 @@ export const storage = {
   read,
   write,
   keys: {
-    selectedSpecies: 'fishing:selectedSpecies',
     activeSpotId: 'fishing:activeSpotId',
   },
 } as const;

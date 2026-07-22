@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useMemo, useEffect, type ReactNode } from 'react';
-import type { Spot, CatchLogEntry, GearList, GearItem, Species } from '../types';
+import type { Spot, CatchLogEntry, GearList, GearItem } from '../types';
 import { storage } from '../lib/storage';
 import { useAuthedFetch } from '../lib/useAuthedFetch';
 
@@ -16,8 +16,10 @@ interface AppStateValue {
   setActiveSpotId: (id: string | null) => void;
   activeSpot: Spot | null;
 
-  selectedSpecies: Species | null;
-  setSelectedSpecies: (s: Species | null) => void;
+  // A regulations table row id (see api/regulations.ts) — not one of the
+  // curated Species ids, since the picker draws from the full regs database.
+  selectedSpecies: string | null;
+  setSelectedSpecies: (id: string | null) => void;
 
   catchLog: CatchLogEntry[];
   addCatch: (entry: Omit<CatchLogEntry, 'id' | 'photoUrl'> & { photoDataUrl?: string }) => Promise<void>;
@@ -45,9 +47,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [activeSpotId, setActiveSpotIdState] = useState<string | null>(() =>
     storage.read(storage.keys.activeSpotId, null as string | null)
   );
-  const [selectedSpecies, setSelectedSpeciesState] = useState<Species | null>(() =>
-    storage.read(storage.keys.selectedSpecies, null as Species | null)
-  );
+  const [selectedSpecies, setSelectedSpeciesState] = useState<string | null>(null);
   const [catchLog, setCatchLog] = useState<CatchLogEntry[]>([]);
   const [gearLists, setGearLists] = useState<GearList[]>([]);
 
@@ -55,23 +55,26 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        const [spotsRes, catchLogRes, gearListsRes] = await Promise.all([
+        const [spotsRes, catchLogRes, gearListsRes, userPrefsRes] = await Promise.all([
           authedFetch('/api/spots'),
           authedFetch('/api/catches'),
           authedFetch('/api/gear-lists'),
+          authedFetch('/api/user-prefs'),
         ]);
-        if (!spotsRes.ok || !catchLogRes.ok || !gearListsRes.ok) {
+        if (!spotsRes.ok || !catchLogRes.ok || !gearListsRes.ok || !userPrefsRes.ok) {
           throw new Error('One or more requests failed');
         }
-        const [spotsData, catchLogData, gearListsData]: [Spot[], CatchLogEntry[], GearList[]] = await Promise.all([
-          spotsRes.json(),
-          catchLogRes.json(),
-          gearListsRes.json(),
-        ]);
+        const [spotsData, catchLogData, gearListsData, userPrefsData]: [
+          Spot[],
+          CatchLogEntry[],
+          GearList[],
+          { selectedSpecies: string | null },
+        ] = await Promise.all([spotsRes.json(), catchLogRes.json(), gearListsRes.json(), userPrefsRes.json()]);
         if (cancelled) return;
         setSpots(spotsData);
         setCatchLog(catchLogData);
         setGearLists(gearListsData);
+        setSelectedSpeciesState(userPrefsData.selectedSpecies);
         setActiveSpotIdState((prev) => prev ?? spotsData[0]?.id ?? null);
       } catch {
         if (!cancelled) setLoadError("Couldn't load your data. Check your connection and reload.");
@@ -116,10 +119,19 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     storage.write(storage.keys.activeSpotId, id);
   }, []);
 
-  const setSelectedSpecies = useCallback((s: Species | null) => {
-    setSelectedSpeciesState(s);
-    storage.write(storage.keys.selectedSpecies, s);
-  }, []);
+  const setSelectedSpecies = useCallback(
+    (s: string | null) => {
+      setSelectedSpeciesState(s);
+      authedFetch('/api/user-prefs', {
+        method: 'PATCH',
+        headers: jsonHeaders,
+        body: JSON.stringify({ selectedSpecies: s }),
+      }).catch(() => {
+        // best-effort — local state is already updated optimistically
+      });
+    },
+    [authedFetch]
+  );
 
   const addCatch: AppStateValue['addCatch'] = useCallback(
     async (entry) => {

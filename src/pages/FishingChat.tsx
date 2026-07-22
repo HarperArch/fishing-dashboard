@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useUser } from '@clerk/clerk-react';
 import { Send, ExternalLink, ShieldAlert, WifiOff } from 'lucide-react';
 import type { ChatMessage } from '../types';
 import { newId } from '../lib/storage';
@@ -9,6 +10,7 @@ const RESET_MARKER = '[[FISH_RESET]]';
 const SOURCES_MARKER = '[[FISH_SOURCES]]';
 
 export function FishingChat() {
+  const { user } = useUser();
   const authedFetch = useAuthedFetch();
   const [searchParams] = useSearchParams();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -96,9 +98,14 @@ export function FishingChat() {
 
       <div className="flex-1 overflow-y-auto space-y-3 pb-3">
         {messages.length === 0 && (
-          <p className="text-center text-sm text-sand-200/40 py-8">
-            Ask anything about Florida saltwater fishing — "What's the slot size for redfish right now?", "Best lure for snook at night?", "Why does moving tide matter?"
-          </p>
+          <div className="text-center py-8 space-y-2">
+            <p className="text-sm text-sand-200/70">
+              {user?.firstName ? `Welcome back, ${user.firstName}! 🎣` : 'Welcome! 🎣'}
+            </p>
+            <p className="text-sm text-sand-200/40">
+              Ask anything about Florida saltwater fishing — "What's the slot size for redfish right now?", "Best lure for snook at night?", "Why does moving tide matter?"
+            </p>
+          </div>
         )}
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>

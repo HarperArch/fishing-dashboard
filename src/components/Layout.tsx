@@ -1,6 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, Link } from 'react-router-dom';
 import { UserButton } from '@clerk/clerk-react';
-import { Waves, MapPin, MessageCircle, BookMarked, Backpack, Scale } from 'lucide-react';
+import { Waves, MapPin, MessageCircle, BookMarked, Backpack, Scale, HelpCircle } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 
 const NAV_ITEMS = [
@@ -21,7 +21,12 @@ export function Layout() {
         <h1 className="font-display text-lg tracking-wide text-sand-200">
           🎣 Reel-ality Check
         </h1>
-        <UserButton />
+        <div className="flex items-center gap-3">
+          <Link to="/help" aria-label="Help" className="text-sand-200/50 hover:text-sand-200/80">
+            <HelpCircle size={20} />
+          </Link>
+          <UserButton />
+        </div>
       </header>
 
       <main className="flex-1 px-4 pb-24 pt-4 max-w-2xl w-full mx-auto">

@@ -11,14 +11,12 @@ import { ConditionsGrid } from '../components/ConditionsGrid';
 import { BiteTimeline } from '../components/BiteTimeline';
 import { WaterQualityBanner } from '../components/WaterQualityBanner';
 import { SpeciesPicker } from '../components/SpeciesPicker';
-import { getSpeciesInfo } from '../lib/speciesData';
 
 export function Dashboard() {
   const { spots, activeSpot, setActiveSpotId, selectedSpecies, setSelectedSpecies } = useAppState();
   const { data, loading, errors } = useConditions(activeSpot?.coords ?? null);
   const verdict = computeVerdict(data);
   const biteTimeline = useMemo(() => (data ? computeBiteTimeline(data) : []), [data]);
-  const speciesInfo = selectedSpecies ? getSpeciesInfo(selectedSpecies) : null;
 
   if (!activeSpot) {
     return (
@@ -72,6 +70,11 @@ export function Dashboard() {
           </section>
 
           <section>
+            <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-2">Target Species</h2>
+            <SpeciesPicker selectedId={selectedSpecies} onSelect={setSelectedSpecies} />
+          </section>
+
+          <section>
             <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-2">Tide</h2>
             <div className="rounded-xl border border-deep-700 bg-deep-900/50 p-3.5">
               <TideChart tides={data.tides} />
@@ -92,32 +95,6 @@ export function Dashboard() {
           </section>
         </>
       )}
-
-      <section>
-        <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-2">Target Species</h2>
-        <SpeciesPicker selected={selectedSpecies} onSelect={setSelectedSpecies} />
-        {speciesInfo && (
-          <div className="mt-3 rounded-xl border border-deep-700 bg-deep-900/50 p-4 space-y-2 text-sm text-sand-200/75">
-            <p className="font-display text-base text-sand-200">
-              {speciesInfo.emoji} {speciesInfo.commonName}
-            </p>
-            <p>{speciesInfo.behavior}</p>
-            <p><span className="text-sand-200/50">Best tides: </span>{speciesInfo.bestTides}</p>
-            <p><span className="text-sand-200/50">Go-to baits: </span>{speciesInfo.goToBaits}</p>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
-              <Link to="/chat" className="text-teal-300 underline text-sm">
-                Ask about size/bag limits, season, or technique →
-              </Link>
-              <Link to="/regulations" className="text-teal-300 underline text-sm">
-                Search the regulations database →
-              </Link>
-              <Link to="/reference" className="text-sand-200/50 underline text-sm">
-                Offline reference (no signal)
-              </Link>
-            </div>
-          </div>
-        )}
-      </section>
 
       <Link
         to="/regulations"

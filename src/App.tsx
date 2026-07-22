@@ -10,6 +10,7 @@ import { CatchLog } from './pages/CatchLog';
 import { Gear } from './pages/Gear';
 import { OfflineReference } from './pages/OfflineReference';
 import { Regulations } from './pages/Regulations';
+import { Help } from './pages/Help';
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
         <Route path="gear" element={<Gear />} />
         <Route path="reference" element={<OfflineReference />} />
         <Route path="regulations" element={<Regulations />} />
+        <Route path="help" element={<Help />} />
       </Route>
     </Routes>
   );

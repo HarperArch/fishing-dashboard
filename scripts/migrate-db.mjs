@@ -176,6 +176,13 @@ await sql`alter table gear_lists add column if not exists user_id text`;
 await sql`alter table catch_log add column if not exists user_id text`;
 
 await sql`
+  create table if not exists user_prefs (
+    user_id text primary key,
+    selected_species text
+  )
+`;
+
+await sql`
   create table if not exists regulations (
     id uuid primary key default gen_random_uuid(),
     species text not null,
