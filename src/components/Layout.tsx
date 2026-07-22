@@ -1,6 +1,6 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import { UserButton } from '@clerk/clerk-react';
-import { Waves, MapPin, MessageCircle, BookMarked, Backpack, Scale, HelpCircle } from 'lucide-react';
+import { Waves, MapPin, MessageCircle, BookMarked, Backpack, Scale, HelpCircle, Fish } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 
 const NAV_ITEMS = [
@@ -18,9 +18,14 @@ export function Layout() {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-deep-800 bg-deep-950/90 backdrop-blur px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
-        <h1 className="font-display text-lg tracking-wide text-sand-200">
-          🎣 Reel-ality Check
-        </h1>
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-teal-300 to-teal-400 text-deep-950 shadow-[0_2px_14px_-2px_rgba(47,182,168,0.55)]">
+            <Fish size={18} strokeWidth={2.25} />
+          </span>
+          <h1 className="font-display text-lg tracking-wide bg-gradient-to-r from-sand-200 to-teal-300 bg-clip-text text-transparent">
+            Reel-ality Check
+          </h1>
+        </Link>
         <div className="flex items-center gap-3">
           <Link to="/help" aria-label="Help" className="text-sand-200/50 hover:text-sand-200/80">
             <HelpCircle size={20} />
