@@ -1,8 +1,23 @@
 import { useState, useMemo, useRef } from 'react';
-import { Plus, Trash2, Trophy, Camera, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Trash2, Trophy, Camera, Pencil, Sparkles, Loader2, MapPin } from 'lucide-react';
 import { useAppState } from '../context/AppState';
-import { SPECIES_LIST } from '../lib/speciesData';
-import type { Species, CatchLogEntry } from '../types';
+import { SPECIES_LIST, getSpeciesInfo } from '../lib/speciesData';
+import { getOfflineReg, OFFLINE_REGS_AS_OF } from '../lib/offlineRegs';
+import { haversineMiles } from '../lib/geo';
+import { useAuthedFetch } from '../lib/useAuthedFetch';
+import type { Species, CatchLogEntry, Spot } from '../types';
+
+// How close live GPS needs to be to one of your saved spots to auto-select
+// it — i.e. what "you're out fishing at a spot you know" means here.
+const NEARBY_SPOT_MILES = 0.5;
+
+interface IdentifyResult {
+  commonName: string;
+  matchedSpeciesId: Species | 'unknown';
+  confidence: 'high' | 'medium' | 'low';
+  notes: string;
+}
 
 function fmtDate(iso: string): string {
   return new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
@@ -42,35 +57,142 @@ const emptyForm = (defaultSpotId?: string): FormState => ({
   notes: '',
 });
 
+type EntryMode = 'closed' | 'photo' | 'manual';
+
 export function CatchLog() {
+  const authedFetch = useAuthedFetch();
   const { catchLog, addCatch, removeCatch, spots, activeSpotId } = useAppState();
-  const [adding, setAdding] = useState(false);
+  const [mode, setMode] = useState<EntryMode>('closed');
   const [form, setForm] = useState<FormState>(() => emptyForm(activeSpotId ?? undefined));
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [identifying, setIdentifying] = useState(false);
+  const [identifyResult, setIdentifyResult] = useState<IdentifyResult | null>(null);
+  const [identifyError, setIdentifyError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [locationNote, setLocationNote] = useState<string | null>(null);
+
   const bests = useMemo(() => personalBests(catchLog), [catchLog]);
+
+  const findNearbySpot = (lat: number, lon: number): Spot | null => {
+    let closest: Spot | null = null;
+    let closestDist = Infinity;
+    for (const s of spots) {
+      const d = haversineMiles(lat, lon, s.coords.lat, s.coords.lon);
+      if (d < closestDist) {
+        closestDist = d;
+        closest = s;
+      }
+    }
+    return closest && closestDist <= NEARBY_SPOT_MILES ? closest : null;
+  };
+
+  const identifyFish = async (photoDataUrl?: string) => {
+    const target = photoDataUrl ?? form.photoDataUrl;
+    if (!target || identifying) return;
+    setIdentifying(true);
+    setIdentifyError(null);
+    setIdentifyResult(null);
+    try {
+      const res = await authedFetch('/api/identify-fish', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ imageDataUrl: target }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error ?? 'Request failed');
+      }
+      const result: IdentifyResult = await res.json();
+      setIdentifyResult(result);
+      if (result.matchedSpeciesId !== 'unknown') {
+        setForm((f) => ({ ...f, species: result.matchedSpeciesId as Species }));
+      }
+    } catch {
+      setIdentifyError("Couldn't identify the fish. Check your connection and try again.");
+    } finally {
+      setIdentifying(false);
+    }
+  };
 
   const onPhoto = (file: File) => {
     const reader = new FileReader();
-    reader.onload = () => setForm((f) => ({ ...f, photoDataUrl: reader.result as string }));
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      setForm((f) => ({ ...f, photoDataUrl: dataUrl }));
+      identifyFish(dataUrl);
+    };
     reader.readAsDataURL(file);
   };
 
-  const save = () => {
-    addCatch({
-      species: form.species,
-      sizeInches: form.sizeInches ? parseFloat(form.sizeInches) : undefined,
-      weightLbs: form.weightLbs ? parseFloat(form.weightLbs) : undefined,
-      spotId: form.spotId || undefined,
-      date: form.date,
-      notes: form.notes || undefined,
-      photoDataUrl: form.photoDataUrl,
-    });
+  const closeForm = () => {
+    setMode('closed');
     setForm(emptyForm(activeSpotId ?? undefined));
-    setAdding(false);
+    setIdentifyResult(null);
+    setIdentifyError(null);
+    setLocationNote(null);
+  };
+
+  const autoDetectSpot = () => {
+    const defaultSpotId = activeSpotId ?? '';
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const nearby = findNearbySpot(pos.coords.latitude, pos.coords.longitude);
+        if (!nearby) return;
+        // Only apply if the user hasn't already changed the spot themselves.
+        setForm((f) => (f.spotId === defaultSpotId ? { ...f, spotId: nearby.id } : f));
+        setLocationNote(`Using your current location: ${nearby.name}`);
+      },
+      () => {
+        // Permission denied or unavailable — keep the active-spot default, no error needed.
+      },
+      { timeout: 8000, maximumAge: 60000 }
+    );
+  };
+
+  const startPhotoEntry = () => {
+    setForm(emptyForm(activeSpotId ?? undefined));
+    setIdentifyResult(null);
+    setIdentifyError(null);
+    setLocationNote(null);
+    setMode('photo');
+    fileInputRef.current?.click();
+    autoDetectSpot();
+  };
+
+  const startManualEntry = () => {
+    setForm(emptyForm(activeSpotId ?? undefined));
+    setIdentifyResult(null);
+    setIdentifyError(null);
+    setLocationNote(null);
+    setMode('manual');
+    autoDetectSpot();
+  };
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await addCatch({
+        species: form.species,
+        sizeInches: form.sizeInches ? parseFloat(form.sizeInches) : undefined,
+        weightLbs: form.weightLbs ? parseFloat(form.weightLbs) : undefined,
+        spotId: form.spotId || undefined,
+        date: form.date,
+        notes: form.notes || undefined,
+        photoDataUrl: form.photoDataUrl,
+      });
+      closeForm();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const bestList = Object.values(bests);
+  const matchedSpecies = identifyResult && identifyResult.matchedSpeciesId !== 'unknown' ? identifyResult.matchedSpeciesId : null;
+  const matchedInfo = matchedSpecies ? getSpeciesInfo(matchedSpecies) : null;
+  const matchedReg = matchedSpecies ? getOfflineReg(matchedSpecies) : null;
+  const identifiedName = matchedInfo?.commonName ?? identifyResult?.commonName ?? '';
 
   return (
     <div className="space-y-5">
@@ -90,17 +212,105 @@ export function CatchLog() {
         </section>
       )}
 
-      {!adding && (
-        <button
-          onClick={() => setAdding(true)}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-deep-600 py-3 text-sm text-teal-300 hover:border-teal-400"
-        >
-          <Plus size={16} /> Log a catch
-        </button>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])}
+      />
+
+      {mode === 'closed' && (
+        <div className="flex gap-2">
+          <button
+            onClick={startPhotoEntry}
+            className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-deep-600 py-4 text-sm text-teal-300 hover:border-teal-400"
+          >
+            <Camera size={18} /> Take a Photo
+          </button>
+          <button
+            onClick={startManualEntry}
+            className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-deep-600 py-4 text-sm text-sand-200/70 hover:border-deep-400"
+          >
+            <Pencil size={18} /> Enter Manually
+          </button>
+        </div>
       )}
 
-      {adding && (
+      {mode !== 'closed' && (
         <div className="rounded-xl border border-deep-700 bg-deep-900/60 p-4 space-y-3">
+          {mode === 'photo' && (
+            <div className="space-y-2">
+              {form.photoDataUrl ? (
+                <div className="flex items-start gap-3">
+                  <div className="relative w-fit shrink-0">
+                    <img src={form.photoDataUrl} alt="Catch" className="h-28 w-28 rounded-lg object-cover" />
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      title="Retake photo"
+                      className="absolute -right-2 -top-2 rounded-full bg-deep-950 border border-deep-700 p-1"
+                    >
+                      <Camera size={12} />
+                    </button>
+                  </div>
+                  <div className="flex-1 space-y-1.5 pt-1">
+                    {identifying && (
+                      <p className="flex items-center gap-1.5 text-xs text-sand-200/50">
+                        <Loader2 size={13} className="animate-spin" /> Identifying…
+                      </p>
+                    )}
+                    {identifyError && (
+                      <div className="space-y-1">
+                        <p className="text-xs text-sun-400">{identifyError}</p>
+                        <button onClick={() => identifyFish()} className="text-xs text-teal-300 underline">
+                          Try again
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex items-center gap-1.5 text-xs text-sand-200/50"
+                >
+                  <Camera size={14} /> Choose a photo
+                </button>
+              )}
+
+              {identifyResult && (
+                <div className="rounded-xl border border-deep-700 bg-deep-900/40 p-3 space-y-2">
+                  <p className="flex items-center gap-1.5 font-display text-sm text-sand-200">
+                    <Sparkles size={13} className="text-teal-300 shrink-0" />
+                    {matchedInfo ? `${matchedInfo.emoji} Looks like a ${identifiedName}` : `Looks like: ${identifiedName}`}
+                  </p>
+                  {identifyResult.confidence === 'low' && (
+                    <p className="text-xs text-sun-400">Not fully sure — double-check the species dropdown.</p>
+                  )}
+                  {!matchedInfo && (
+                    <p className="text-xs text-sand-200/50">Not one of the species this app tracks in detail.</p>
+                  )}
+                  {matchedReg && (
+                    <div className="text-xs text-sand-200/70 space-y-1 pt-1 border-t border-deep-700/60">
+                      <p><span className="text-sand-200/50">Bag limit: </span>{matchedReg.bagLimit}</p>
+                      <p><span className="text-sand-200/50">Size limit: </span>{matchedReg.sizeLimit}</p>
+                      <p><span className="text-sand-200/50">Season: </span>{matchedReg.season}</p>
+                      <p className="text-sand-200/40">Offline snapshot as of {OFFLINE_REGS_AS_OF} — confirm before keeping a fish.</p>
+                    </div>
+                  )}
+                  <Link
+                    to={`/chat?q=${encodeURIComponent(`What are the current Florida regulations for ${identifiedName}?`)}`}
+                    className="block text-xs text-teal-300 underline"
+                  >
+                    Confirm current regs in Chat →
+                  </Link>
+                  <p className="text-xs text-sand-200/40 italic">{identifyResult.notes}</p>
+                </div>
+              )}
+            </div>
+          )}
+
           <select
             value={form.species}
             onChange={(e) => setForm((f) => ({ ...f, species: e.target.value as Species }))}
@@ -129,7 +339,10 @@ export function CatchLog() {
           <div className="flex gap-2">
             <select
               value={form.spotId}
-              onChange={(e) => setForm((f) => ({ ...f, spotId: e.target.value }))}
+              onChange={(e) => {
+                setLocationNote(null);
+                setForm((f) => ({ ...f, spotId: e.target.value }));
+              }}
               className="w-1/2 rounded-lg border border-deep-700 bg-deep-950 px-3 py-2 text-sm text-sand-200"
             >
               <option value="">No spot</option>
@@ -144,6 +357,11 @@ export function CatchLog() {
               className="w-1/2 rounded-lg border border-deep-700 bg-deep-950 px-3 py-2 text-sm text-sand-200"
             />
           </div>
+          {locationNote && (
+            <p className="flex items-center gap-1.5 text-xs text-teal-300/80">
+              <MapPin size={12} className="shrink-0" /> {locationNote}
+            </p>
+          )}
           <textarea
             value={form.notes}
             onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
@@ -152,38 +370,15 @@ export function CatchLog() {
             className="w-full rounded-lg border border-deep-700 bg-deep-950 px-3 py-2 text-sm text-sand-200 placeholder:text-sand-200/30"
           />
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])}
-          />
-          {form.photoDataUrl ? (
-            <div className="relative w-fit">
-              <img src={form.photoDataUrl} alt="Catch" className="h-24 w-24 rounded-lg object-cover" />
-              <button
-                onClick={() => setForm((f) => ({ ...f, photoDataUrl: undefined }))}
-                className="absolute -right-2 -top-2 rounded-full bg-deep-950 border border-deep-700 p-1"
-              >
-                <X size={12} />
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 text-xs text-sand-200/50"
-            >
-              <Camera size={14} /> Attach a photo
-            </button>
-          )}
-
           <div className="flex gap-2">
-            <button onClick={save} className="flex-1 rounded-lg bg-teal-400 py-2 text-sm font-medium text-deep-950">
-              Save catch
+            <button
+              onClick={save}
+              disabled={saving}
+              className="flex-1 rounded-lg bg-teal-400 py-2 text-sm font-medium text-deep-950 disabled:opacity-50"
+            >
+              {saving ? 'Saving…' : 'Save catch'}
             </button>
-            <button onClick={() => setAdding(false)} className="rounded-lg border border-deep-700 px-4 py-2 text-sm text-sand-200/70">
+            <button onClick={closeForm} disabled={saving} className="rounded-lg border border-deep-700 px-4 py-2 text-sm text-sand-200/70 disabled:opacity-50">
               Cancel
             </button>
           </div>
@@ -191,12 +386,12 @@ export function CatchLog() {
       )}
 
       <div className="space-y-2">
-        {catchLog.length === 0 && !adding && (
+        {catchLog.length === 0 && mode === 'closed' && (
           <p className="text-center text-sm text-sand-200/40 py-6">No catches logged yet.</p>
         )}
         {catchLog.map((c) => (
           <div key={c.id} className="rounded-xl border border-deep-700 bg-deep-900/40 p-4 flex gap-3">
-            {c.photoDataUrl && <img src={c.photoDataUrl} alt="" className="h-16 w-16 rounded-lg object-cover shrink-0" />}
+            {c.photoUrl && <img src={c.photoUrl} alt="" className="h-16 w-16 rounded-lg object-cover shrink-0" />}
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-display text-base text-sand-200">{speciesLabel(c.species)}</p>

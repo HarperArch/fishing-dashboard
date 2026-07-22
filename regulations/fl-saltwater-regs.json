@@ -1,0 +1,1059 @@
+{
+  "sourceDocument": "26FLSW_JAN_LR.pdf",
+  "asOf": "January 2026",
+  "extractedOn": "2026-07-21T20:36:49.744Z",
+  "entries": [
+    {
+      "species": "Snapper, Cubera",
+      "aliases": [],
+      "category": "Snapper",
+      "bagLimit": "Atlantic and Gulf - 10 per harvester under 30\", included within snapper aggregate bag limit; may additionally harvest up to 2 over 30\" per vessel, not included within snapper aggregate bag limit",
+      "sizeLimit": "Atlantic and Gulf - 12\" minimum",
+      "season": "Open year-round (no seasonal closure stated)",
+      "sourcePage": 10
+    },
+    {
+      "species": "Snapper, Red",
+      "aliases": [],
+      "category": "Snapper",
+      "bagLimit": "Atlantic and Gulf - 2 per harvester; Gulf - Zero daily bag and possession limit for captain and crew on for-hire vessels",
+      "sizeLimit": "Atlantic - 20\"; Gulf - 16\"",
+      "season": "Atlantic - Open year-round; Gulf - Visit MyFWC.com for 2026 updates",
+      "sourcePage": 10
+    },
+    {
+      "species": "Snapper, Vermilion",
+      "aliases": [],
+      "category": "Snapper",
+      "bagLimit": "Atlantic - 5 per harvester, not included within snapper aggregate bag limit; Gulf - 10 per harvester, not included within snapper aggregate bag limit",
+      "sizeLimit": "Atlantic - 12\"; Gulf - 10\"",
+      "season": "Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Snapper, Lane",
+      "aliases": [],
+      "category": "Snapper",
+      "bagLimit": "Atlantic - 10 per harvester; Gulf - 100 pounds per harvester, not included within snapper aggregate bag limit",
+      "sizeLimit": "Atlantic and Gulf - 8\"",
+      "season": "Open year-round; new lane snapper regulations effective April 1, 2026 - visit MyFWC.com",
+      "sourcePage": 10
+    },
+    {
+      "species": "Other Snapper",
+      "aliases": [
+        "Dog Snapper",
+        "Mahogany Snapper"
+      ],
+      "category": "Snapper",
+      "bagLimit": "Atlantic and Gulf - 10 per harvester",
+      "sizeLimit": "Dog and Mahogany: Atlantic and Gulf - 12\"; No minimum size limit for other snappers",
+      "season": "Open year-round",
+      "gearNotes": "Snapper Aggregate Bag Limit - within state waters of the Atlantic and Gulf, all species of snapper are included in a 10 fish per harvester per day aggregate bag limit in any combination, unless stated otherwise.",
+      "sourcePage": 10
+    },
+    {
+      "species": "Snapper, Gray (Mangrove)",
+      "aliases": [],
+      "category": "Snapper",
+      "bagLimit": "Atlantic and Gulf - 5 per harvester",
+      "sizeLimit": "Atlantic and Gulf - 10\"",
+      "season": "Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Snapper, Mutton",
+      "aliases": [],
+      "category": "Snapper",
+      "bagLimit": "Atlantic and Gulf - 5 per harvester",
+      "sizeLimit": "Atlantic and Gulf - 18\"",
+      "season": "Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Snapper, Schoolmaster",
+      "aliases": [],
+      "category": "Snapper",
+      "bagLimit": "Atlantic and Gulf - 10 per harvester",
+      "sizeLimit": "Atlantic and Gulf - 10\"",
+      "season": "Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Snapper, Yellowtail",
+      "aliases": [],
+      "category": "Snapper",
+      "bagLimit": "Atlantic and Gulf - 10 per harvester",
+      "sizeLimit": "Atlantic and Gulf - 12\"",
+      "season": "Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Grouper, Gag",
+      "aliases": [],
+      "category": "Grouper",
+      "bagLimit": "Atlantic - 1 per harvester (only 1 fish can be gag or black); Gulf - 2 per harvester*",
+      "sizeLimit": "Atlantic - 24\"; Gulf - 24\"",
+      "season": "Atlantic - Closed Jan 1-April 30; Gulf - Visit MyFWC.com for 2026 season updates",
+      "gearNotes": "*Zero bag limit for captain and crew of for-hire vessels applies to Gulf gag, black, and red grouper only.",
+      "sourcePage": 10
+    },
+    {
+      "species": "Grouper, Red",
+      "aliases": [],
+      "category": "Grouper",
+      "bagLimit": "Atlantic - 3 per harvester; Gulf - 2 per harvester*",
+      "sizeLimit": "Atlantic and Gulf - 20\"",
+      "season": "Atlantic - Closed Jan. 1-April 30; Gulf - Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Grouper, Yellowfin & Yellowmouth",
+      "aliases": [],
+      "category": "Grouper",
+      "bagLimit": "Atlantic - 3 per harvester; Gulf - 4 per harvester",
+      "sizeLimit": "Atlantic and Gulf - 20\"",
+      "season": "Atlantic - Closed Jan. 1-April 30; Gulf - Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Grouper, Warsaw & Speckled Hind",
+      "aliases": [],
+      "category": "Grouper",
+      "bagLimit": "Atlantic and Gulf - 1 per vessel of each species",
+      "sizeLimit": "Atlantic and Gulf - None",
+      "season": "Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Other Groupers",
+      "aliases": [
+        "Rock Hind",
+        "Red Hind",
+        "Coney",
+        "Graysby",
+        "Misty Grouper",
+        "Yellowedge Grouper"
+      ],
+      "category": "Grouper",
+      "bagLimit": "Atlantic - 3 per harvester; Gulf - 4 per harvester",
+      "sizeLimit": "Not specified",
+      "season": "Atlantic - Rock Hind, Red Hind, Coney, Graysby: Closed Jan. 1-April 30, all others open year-round; Gulf - Open year-round",
+      "gearNotes": "Atlantic Grouper/Tilefish Aggregate Bag Limit - includes all species of grouper plus golden and blueline tilefish in a 3 fish per harvester per day aggregate. Gulf Grouper Aggregate Bag Limit - all species of grouper in the Gulf included in a 4 fish per harvester per day aggregate.",
+      "sourcePage": 10
+    },
+    {
+      "species": "Grouper, Black",
+      "aliases": [],
+      "category": "Grouper",
+      "bagLimit": "Atlantic - 1 per harvester (only 1 fish can be gag or black); Gulf - 4 per harvester*",
+      "sizeLimit": "Atlantic - 24\"; Gulf - 24\"",
+      "season": "Atlantic - Closed Jan. 1-April 30; Gulf - Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Grouper, Scamp",
+      "aliases": [],
+      "category": "Grouper",
+      "bagLimit": "Atlantic - 3 per harvester; Gulf - 4 per harvester",
+      "sizeLimit": "Atlantic - 20\"; Gulf - 16\"",
+      "season": "Atlantic - Closed Jan. 1-April 30; Gulf - Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Grouper, Snowy",
+      "aliases": [],
+      "category": "Grouper",
+      "bagLimit": "Atlantic - 1 per vessel; Gulf - 4 per harvester",
+      "sizeLimit": "Atlantic and Gulf - None",
+      "season": "Atlantic - Open May 1-June 30; Gulf - Open year-round",
+      "sourcePage": 10
+    },
+    {
+      "species": "Amberjack, Greater",
+      "aliases": [],
+      "category": "Reef Fish",
+      "bagLimit": "Atlantic and Gulf - 1 per harvester per day",
+      "sizeLimit": "Atlantic - 28\" fork length; Gulf - 34\" fork length",
+      "season": "Atlantic - Closed April 1-30; Gulf - Open Sept. 1-Oct. 31",
+      "sourcePage": 11
+    },
+    {
+      "species": "Amberjack, Lesser & Banded Rudderfish",
+      "aliases": [
+        "Lesser Amberjack",
+        "Banded Rudderfish"
+      ],
+      "category": "Reef Fish",
+      "bagLimit": "Atlantic and Gulf - 5 per harvester aggregate of the two species",
+      "sizeLimit": "Atlantic and Gulf - cannot be less than 14\" or greater than 22\" fork length",
+      "season": "Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Black Sea Bass",
+      "aliases": [],
+      "category": "Reef Fish",
+      "bagLimit": "Atlantic - 7 per harvester; Gulf - 100 pounds per harvester",
+      "sizeLimit": "Atlantic - 13\"; Gulf - 10\"",
+      "season": "Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Triggerfish (Gray)",
+      "aliases": [],
+      "category": "Reef Fish",
+      "bagLimit": "Atlantic - 10 per harvester; Gulf - 1 per harvester",
+      "sizeLimit": "Atlantic - 12\" fork length; Gulf - 15\" fork length",
+      "season": "Atlantic - Open year-round; Gulf - Open March 1-May 31, Aug. 1-Dec. 31",
+      "sourcePage": 11
+    },
+    {
+      "species": "Red Porgy",
+      "aliases": [],
+      "category": "Reef Fish",
+      "bagLimit": "Atlantic - 1 per harvester; Gulf - 100 lbs. or 2 per harvester, whichever is greater",
+      "sizeLimit": "Atlantic - 14\"; Gulf - None",
+      "season": "Atlantic - May 1-June 30; Gulf - Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Tilefish, Blueline",
+      "aliases": [],
+      "category": "Reef Fish",
+      "bagLimit": "Atlantic - 2 per harvester; Gulf - 100 lbs. or 2 per harvester, whichever is greater",
+      "sizeLimit": "No minimum size limit stated",
+      "season": "Atlantic - Open May 1-Aug. 31; Gulf - Open year-round",
+      "gearNotes": "Blueline tilefish included within Atlantic grouper aggregate bag limits. Atlantic has zero daily bag and possession limit for captain and crew.",
+      "sourcePage": 11
+    },
+    {
+      "species": "Tilefish, Golden",
+      "aliases": [],
+      "category": "Reef Fish",
+      "bagLimit": "Atlantic - 1 per harvester; Gulf - 100 lbs. or 2 per harvester, whichever is greater",
+      "sizeLimit": "No minimum size limit stated",
+      "season": "Open year-round",
+      "gearNotes": "Golden tilefish included within Atlantic Grouper aggregate bag limits.",
+      "sourcePage": 11
+    },
+    {
+      "species": "Great Barracuda",
+      "aliases": [],
+      "category": "Reef Fish",
+      "bagLimit": "2 per harvester or 6 per vessel, whichever is less",
+      "sizeLimit": "Not less than 15\" or more than 36\" fork length",
+      "season": "Open year-round",
+      "waters": "Regulations only apply in Collier, Monroe, Miami-Dade, Broward, Palm Beach, and Martin counties; unregulated in all other areas",
+      "sourcePage": 11
+    },
+    {
+      "species": "Hogfish",
+      "aliases": [],
+      "category": "Reef Fish",
+      "bagLimit": "Atlantic - 1 per harvester; Gulf - 5 per harvester",
+      "sizeLimit": "Atlantic - 16\" fork length; Gulf - 14\" fork length",
+      "season": "Atlantic - Open May 1-Oct. 31; Gulf - Open year-round",
+      "waters": "Atlantic regulations apply to Monroe County",
+      "sourcePage": 11
+    },
+    {
+      "species": "Pompano, African",
+      "aliases": [],
+      "category": "Reef Fish",
+      "bagLimit": "2 per vessel",
+      "sizeLimit": "24\" fork length",
+      "season": "Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Billfish",
+      "aliases": [
+        "Sailfish",
+        "Blue Marlin",
+        "White Marlin",
+        "Roundscale Spearfish"
+      ],
+      "category": "Pelagics",
+      "bagLimit": "1 per harvester aggregate bag limit",
+      "sizeLimit": "Measured tip of lower jaw to fork - Sailfish 63\"; Blue Marlin 99\"; White Marlin 66\"; Roundscale Spearfish 66\"",
+      "season": "Open year-round",
+      "gearNotes": "All landed fish must be reported to NOAA within 24 hours 800-894-5528 or hmspermits.noaa.gov. HMS permit required in federal waters. Hook and line only. Spearing prohibited.",
+      "sourcePage": 11
+    },
+    {
+      "species": "Blackfin Tuna",
+      "aliases": [],
+      "category": "Pelagics",
+      "bagLimit": "2 fish per person or 10 fish per vessel per day, whichever is greater",
+      "sizeLimit": "No minimum size limit",
+      "season": "Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Mackerel, King",
+      "aliases": [],
+      "category": "Pelagics",
+      "bagLimit": "Atlantic (excluding Monroe) - 2 per harvester; Gulf (including Monroe) - 3 per harvester",
+      "sizeLimit": "24\" fork length",
+      "season": "Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Mackerel, Spanish",
+      "aliases": [],
+      "category": "Pelagics",
+      "bagLimit": "15 per harvester",
+      "sizeLimit": "12\" fork length",
+      "season": "Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Swordfish",
+      "aliases": [],
+      "category": "Pelagics",
+      "bagLimit": "1 per harvester per day, not to exceed a maximum of 4 per private recreational (not for-hire) vessel or 15 per for-hire vessel",
+      "sizeLimit": "47\" lower jaw fork length with head attached or 25\" cleithrum to keel length if head removed",
+      "season": "Open year-round",
+      "gearNotes": "All landed fish must be reported to NOAA within 24 hours 800-894-5528. HMS permit required in federal waters. Zero daily bag and possession limit for captain and crew of for-hire vessels. Hook and line only.",
+      "sourcePage": 11
+    },
+    {
+      "species": "Wahoo",
+      "aliases": [],
+      "category": "Pelagics",
+      "bagLimit": "2 per harvester",
+      "sizeLimit": "None",
+      "season": "Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Cobia (Ling)",
+      "aliases": [],
+      "category": "Pelagics",
+      "bagLimit": "Gulf and Atlantic - 1 per harvester not to exceed 2 per vessel",
+      "sizeLimit": "36\" fork length",
+      "season": "Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Tripletail",
+      "aliases": [],
+      "category": "Pelagics",
+      "bagLimit": "2 per harvester",
+      "sizeLimit": "18\"",
+      "season": "Open year-round",
+      "gearNotes": "Hook and line only. No snatch hooks. Spearing prohibited.",
+      "sourcePage": 11
+    },
+    {
+      "species": "Dolphinfish",
+      "aliases": [],
+      "category": "Pelagics",
+      "bagLimit": "Atlantic - 5 per harvester per day, not to exceed 30 per vessel; Gulf - 10 per harvester per day, not to exceed 60 per vessel; vessel limit does not apply for for-hire vessels; zero daily bag and possession limit for captain and crew",
+      "sizeLimit": "Atlantic - 20\" fork length; Gulf - None",
+      "season": "Open year-round",
+      "sourcePage": 11
+    },
+    {
+      "species": "Bluefish",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "Atlantic - 3 per harvester; Gulf - 10 per harvester (includes Monroe County)",
+      "sizeLimit": "12\" fork length",
+      "season": "Open year-round",
+      "sourcePage": 12
+    },
+    {
+      "species": "Flounder",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "5 per harvester",
+      "sizeLimit": "14\"",
+      "season": "Closed Oct. 15-Nov. 30",
+      "gearNotes": "May be harvested by spearing. Snatching prohibited.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Bonefish",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "0 per harvester",
+      "sizeLimit": "N/A",
+      "season": "Open year-round, catch and release only",
+      "gearNotes": "Catch and release only. Hook and line only. Spearing prohibited.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Atlantic Croaker and Spot",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "Atlantic - 50 per harvester per species (excludes Monroe county); Gulf - 100 lbs. per harvester (including Monroe county)",
+      "sizeLimit": "None",
+      "season": "Open year-round",
+      "sourcePage": 12
+    },
+    {
+      "species": "Sheepshead",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "8 per harvester",
+      "sizeLimit": "12\"",
+      "season": "Open year-round",
+      "gearNotes": "Snatching prohibited. Vessel limit of 50 fish during March and April.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Permit",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "1 per harvester, not to exceed 2 per vessel SPZ; 2 per harvester all other state waters",
+      "sizeLimit": "22\" fork length Special Permit Zone (SPZ); Not less than 11\" or more than 22\" fork length all other areas",
+      "season": "Closed April 1-July 31 SPZ Only",
+      "gearNotes": "May possess 1 over 22\" fork length outside the SPZ, not to exceed 2 over 22\" fork per vessel per day. Zero daily bag and possession limit for captain and crew on for-hire vessels. Spearing prohibited.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Spotted Seatrout",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "3 per harvester per day W.P. Zone; 5 per harvester per day B.B. Zone; 3 per harvester per day S. Zone; 2 per harvester per day C.E. Zone; 5 per harvester per day N.E. Zone",
+      "sizeLimit": "Not less than 15\" or more than 19\"; may not possess more than 1 over 19\" per vessel",
+      "season": "Closed Feb. in W.P. Zone; Closed Nov.-Dec. in C.E. Zone",
+      "regionalNotes": "Zones: Western Panhandle (W.P.), Big Bend (B.B.), South (S.), Central East (C.E.), Northeast (N.E.). Zero bag limit for captain and crew of for-hire vessels statewide. Spearing prohibited. See management zone map on page 8.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Weakfish",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "WMA - 1 per harvester; All other areas - 100 pounds per harvester",
+      "sizeLimit": "Weakfish Management Area (WMA) in Nassau County - 12\"; All other areas - no minimum",
+      "season": "Open year-round",
+      "waters": "Regulations apply in parts of Nassau County only",
+      "sourcePage": 12
+    },
+    {
+      "species": "Snook (Panhandle, Big Bend, Tampa Bay, Sarasota Bay)",
+      "aliases": [
+        "Snook"
+      ],
+      "category": "Coastal Species",
+      "bagLimit": "1 per harvester",
+      "sizeLimit": "Not less than 28\" or more than 33\"",
+      "season": "Open March-April, September-November",
+      "waters": "Panhandle (PH), Big Bend (BB), Tampa Bay (TB), Sarasota Bay (SB) management regions",
+      "sourcePage": 9
+    },
+    {
+      "species": "Snook (Charlotte Harbor, Southwest)",
+      "aliases": [
+        "Snook"
+      ],
+      "category": "Coastal Species",
+      "bagLimit": "1 per harvester",
+      "sizeLimit": "Not less than 28\" or more than 33\"",
+      "season": "Open March-April, October-November",
+      "waters": "Charlotte Harbor (CH), Southwest (SW) management regions",
+      "sourcePage": 9
+    },
+    {
+      "species": "Snook (Southeast, Indian River Lagoon, Northeast)",
+      "aliases": [
+        "Snook"
+      ],
+      "category": "Coastal Species",
+      "bagLimit": "1 per harvester",
+      "sizeLimit": "Not less than 28\" or more than 32\"",
+      "season": "Open February-May, September-Dec. 14",
+      "waters": "Southeast (SE), Indian River Lagoon (IRL), Northeast (NE) management regions",
+      "sourcePage": 9
+    },
+    {
+      "species": "Red Drum (Redfish)",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "Catch and Release in the Indian River Lagoon Region; 1 fish bag limit in Panhandle, Big Bend, Tampa Bay, Sarasota Bay, Charlotte Harbor, Southwest, Southeast, and Northeast regions; 4 fish vessel limit in Panhandle, Big Bend, and Northeast regions; 2 fish vessel limit in Tampa Bay, Sarasota Bay, Charlotte Harbor, Southwest, and Southeast regions",
+      "sizeLimit": "Not less than 18\" or more than 27\"",
+      "season": "Open year-round (Catch and Release only in Indian River Lagoon Region)",
+      "regionalNotes": "Zero bag limit for captain and crew. Gigging, spearing, snatching prohibited. Harvest in Federal waters prohibited. See regional map on page 8.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Black Drum",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "5 per harvester",
+      "sizeLimit": "Not less than 14\" or more than 24\"",
+      "season": "Open year-round",
+      "gearNotes": "May possess one over 24\". Snatching prohibited.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Pompano, Florida",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "6 per harvester",
+      "sizeLimit": "11\" fork length",
+      "season": "Open year-round",
+      "gearNotes": "Hook and line, cast net and beach or haul seine ONLY.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Mullet, Striped (Black) & Silver",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "50 aggregate per harvester; Aggregate vessel limits - Feb. 1-Aug. 31: 100 per vessel; Sept. 1-Jan. 31: 50 per vessel",
+      "sizeLimit": "No minimum size",
+      "season": "Open year-round",
+      "sourcePage": 12
+    },
+    {
+      "species": "Blue Runner",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "100 fish per harvester",
+      "sizeLimit": "No minimum",
+      "season": "Open year-round",
+      "sourcePage": 12
+    },
+    {
+      "species": "Tarpon",
+      "aliases": [],
+      "category": "Coastal Species",
+      "bagLimit": "1 per harvester per year. $50 harvest tag required. Vessel limit of one fish. Harvest tag can only be used when fish is retained for potential IGFA record.",
+      "sizeLimit": "Not specified",
+      "season": "Open year-round",
+      "gearNotes": "Tarpon over 40 inches must remain in the water during release. Spearing and snatch hooking prohibited. Bottom weighted jigs prohibited in Boca Grande Pass.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Unregulated Species",
+      "aliases": [
+        "Ladyfish",
+        "Bonito",
+        "Menhaden",
+        "White Grunt",
+        "Southern Stingray",
+        "Gulf Kingfish (Whiting)",
+        "Pinfish",
+        "Atlantic Croaker",
+        "Jack Crevalle",
+        "Cero Mackerel",
+        "Hardhead Catfish",
+        "Gafftopsail Catfish",
+        "Lionfish"
+      ],
+      "category": "Coastal Species / Unregulated",
+      "bagLimit": "100 pounds or 2 fish, whichever is the greater amount, for any marine species without specific regulations",
+      "sizeLimit": "No minimum size limit",
+      "season": "Open year-round",
+      "gearNotes": "No license required to harvest lionfish by dipnet, pole spear or Hawaiian sling; lionfish bag limit unlimited for both Gulf and Atlantic state waters.",
+      "sourcePage": 12
+    },
+    {
+      "species": "Bay Scallops",
+      "aliases": [],
+      "category": "Crustaceans and Mollusks",
+      "bagLimit": "2 gallons whole or 1 pint meat per harvester; no more than 10 gallons whole or 1/2 gallon meat per vessel anytime. Dixie and remaining Taylor County (June 15-30): 1 gallon whole/1 cup meat per person or 5 gallons whole/2 pints meat per vessel, whichever is less",
+      "sizeLimit": "N/A",
+      "season": "Gulf County: Aug. 16-Sept. 24; Franklin-NW Taylor County: July 1-Sept. 24; Fenholloway-Suwannee River Zone: June 15-Labor Day; Levy, Citrus and Hernando counties: July 1-Sept. 24; Pasco Zone: July 10-Aug. 18; Dixie and remaining Taylor County: June 15-30",
+      "regionalNotes": "Harvest allowed only in state waters of the Gulf of America from the Pinellas-Pasco county line to the west bank of the Mexico Beach Canal in Bay County. Direct transit through closed areas permitted.",
+      "sourcePage": 13
+    },
+    {
+      "species": "Spiny Lobster",
+      "aliases": [
+        "Caribbean Spiny Lobster"
+      ],
+      "category": "Crustaceans and Mollusks",
+      "bagLimit": "Sport Season: 6 per harvester per day in Monroe County and Biscayne National Park, 12 in all other harvest areas; Regular Season: 6 per harvester in all areas",
+      "sizeLimit": "Carapace must be greater than 3\" measured in the water",
+      "season": "Sport Season open July 29-30, 2026; Regular Season opens Aug. 6 through March 31",
+      "gearNotes": "Recreational trapping prohibited. Spiny lobster permit required when license required. Harvest of egg-bearing females prohibited.",
+      "sourcePage": 13
+    },
+    {
+      "species": "Crab, Stone",
+      "aliases": [],
+      "category": "Crustaceans and Mollusks",
+      "bagLimit": "1 gal. claws per harvester or 2 gal. per vessel, whichever is less",
+      "sizeLimit": "2 7/8\" claw",
+      "season": "Closed May 2-Oct. 14",
+      "gearNotes": "5 traps maximum. Statewide trap construction requirements; specific requirements apply in Miami-Dade, Monroe and Collier. Illegal to possess whole crab. Harvest of egg-bearing crabs prohibited. New trap registration required via GoOutdoorsFlorida.com. Wire traps must have at least three unobstructed escape rings and a degradable panel of cypress or untreated pine slat no thicker than 3/4\"; plastic traps must have at least one escape ring on exterior wall.",
+      "sourcePage": 13
+    },
+    {
+      "species": "Oysters",
+      "aliases": [],
+      "category": "Crustaceans and Mollusks",
+      "bagLimit": "2 bags per person or vessel per day, whichever is less (1 Bag = 60 lbs. or two 5 gal. buckets whole in shell)",
+      "sizeLimit": "3\"",
+      "season": "Closed June, July, Aug. in Dixie, Wakulla, Levy counties; Closed July, Aug., Sept. in all other areas except Apalachicola Bay (open year-round); Apalachicola Bay closed without Apalachicola Bay Recreational Opportunity permit",
+      "regionalNotes": "Harvest from approved shellfish areas during daylight hours only. Harvest prohibited in closed status areas per FDACS. Bay County: harvest and possession prohibited in West Bay Estuarine Habitat Restoration Project Zone.",
+      "sourcePage": 13
+    },
+    {
+      "species": "Shrimp",
+      "aliases": [],
+      "category": "Crustaceans and Mollusks",
+      "bagLimit": "5 gallons heads on per harvester or vessel, whichever is less",
+      "sizeLimit": "N/A",
+      "season": "Closed April & May in Nassau, Duval, St. Johns, Putnam, Flagler & Clay counties",
+      "sourcePage": 13
+    },
+    {
+      "species": "Clams (Hard)",
+      "aliases": [],
+      "category": "Crustaceans and Mollusks",
+      "bagLimit": "One 5 gal. bucket per harvester or 2 per vessel (whole in shell)",
+      "sizeLimit": "1\" thick across hinge",
+      "season": "Open year-round, subject to closed area status",
+      "gearNotes": "Illegal to harvest from closed areas. May not harvest half hour after official sunset until half hour before official sunrise.",
+      "sourcePage": 13
+    },
+    {
+      "species": "Crab, Blue",
+      "aliases": [],
+      "category": "Crustaceans and Mollusks",
+      "bagLimit": "10 gallons whole per harvester",
+      "sizeLimit": "N/A",
+      "season": "Regional trap closures apply; visit MyFWC.com for 2026 trap closure dates and locations",
+      "gearNotes": "5 traps maximum. Trap requirements apply: max trap size 2'x2'x2' or 8 cubic feet, mesh size 1 1/3\" or larger, at least 3 escape rings 2 3/8\" minimum, bycatch reduction device required at every throat entrance. Harvest of egg-bearing crabs prohibited. New trap registration required via GoOutdoorsFlorida.com.",
+      "sourcePage": 13
+    },
+    {
+      "species": "Retainable Sharks (54\" fork length minimum)",
+      "aliases": [
+        "Blue Shark",
+        "Porbeagle Shark",
+        "Bull Shark",
+        "Nurse Shark",
+        "Common Thresher Shark",
+        "Spinner Shark"
+      ],
+      "category": "Sharks",
+      "bagLimit": "1 per harvester or 2 per vessel per day, whichever is less",
+      "sizeLimit": "54\" fork length minimum",
+      "season": "Open year-round",
+      "gearNotes": "Retainable sharks managed as a group for bag limit purposes - only one shark per day total from the retainable species list. Hook-and-line gear only. Shore-based Shark Fishing educational course and permit required.",
+      "sourcePage": 13
+    },
+    {
+      "species": "Retainable Sharks (no minimum size limit)",
+      "aliases": [
+        "Finetooth Shark",
+        "Smooth Dogfish",
+        "Florida Smoothhound",
+        "Gulf Smoothhound",
+        "Atlantic Sharpnose Shark",
+        "Bonnethead Shark",
+        "Blacknose Shark",
+        "Blacktip Shark"
+      ],
+      "category": "Sharks",
+      "bagLimit": "1 per harvester or 2 per vessel per day, whichever is less",
+      "sizeLimit": "No minimum size limit",
+      "season": "Open year-round",
+      "gearNotes": "Managed as a group together with 54\" minimum sharks for bag limit purposes. Hook-and-line gear only. Shore-based Shark Fishing educational course and permit required.",
+      "sourcePage": 13
+    },
+    {
+      "species": "Prohibited Species",
+      "aliases": [
+        "Oceanic Whitetip Shark",
+        "Shortfin Mako Shark",
+        "Goliath Grouper (Jewfish)",
+        "Nassau Grouper",
+        "Sawfish",
+        "Atlantic Angel Shark",
+        "Basking Shark",
+        "Bigeye Sand Tiger Shark",
+        "Bigeye Sixgill Shark",
+        "Bigeye Thresher Shark",
+        "Bignose Shark",
+        "Caribbean Reef Shark",
+        "Caribbean Sharpnose Shark",
+        "Dusky Shark",
+        "Galapagos Shark",
+        "Lemon Shark",
+        "Longfin Mako Shark",
+        "Narrowtooth Shark",
+        "Night Shark",
+        "Silky Shark",
+        "Sand Tiger Shark",
+        "Sandbar Shark",
+        "Sevengill Shark",
+        "Sixgill Shark",
+        "Smalltail Shark",
+        "Spiny Dogfish",
+        "Whale Shark",
+        "White Shark",
+        "Tiger Shark",
+        "Carolina Hammerhead Shark",
+        "Greater Hammerhead Shark",
+        "Scalloped Hammerhead Shark",
+        "Smooth Hammerhead Shark",
+        "Manta Ray",
+        "Devil Ray",
+        "Spotted Eagle Ray",
+        "Longbill Spearfish",
+        "Mediterranean Spearfish",
+        "Sturgeon",
+        "Queen Conch",
+        "Calico Scallop",
+        "Stony Coral",
+        "Hard Coral",
+        "Black Coral",
+        "Fire Coral",
+        "Sea Fans",
+        "Bahama Starfish",
+        "Longspine Urchin",
+        "Live Rock"
+      ],
+      "category": "Prohibited Species",
+      "bagLimit": "0 - harvest, possession, landing, purchase, sale or exchange prohibited",
+      "sizeLimit": "N/A",
+      "season": "Closed year-round",
+      "regionalNotes": "Goliath grouper harvest prohibited without harvest permit. Puffer fish harvest prohibited in Volusia, Brevard, Indian River, St. Lucie and Martin counties.",
+      "sourcePage": 13
+    },
+    {
+      "species": "Angelfish",
+      "aliases": [
+        "Gray Angelfish",
+        "French Angelfish",
+        "Blue Angelfish",
+        "Queen Angelfish",
+        "Rock Beauty"
+      ],
+      "category": "Marine Life - Fish",
+      "bagLimit": "No more than 5 per person per day in any combination (within overall 20-organism marine life bag limit)",
+      "sizeLimit": "Gray, French Angelfish: 1 1/2-8\" slot limit; Blue, Queen Angelfish: 1 3/4-8\" slot limit; Rock Beauty: 2-5\" slot limit",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Butterflyfish",
+      "aliases": [],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "1-4\" slot limit",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Filefish/Triggerfish (Marine Life)",
+      "aliases": [],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Not specified",
+      "season": "Open year-round",
+      "gearNotes": "Except Unicorn Filefish, Gray Triggerfish and Ocean Triggerfish, which are regulated under Reef Fish rules.",
+      "sourcePage": 14
+    },
+    {
+      "species": "Gobies",
+      "aliases": [],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Maximum size limit: 2\"",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Hamlets/Seabasses (Marine Life)",
+      "aliases": [],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Not specified",
+      "season": "Open year-round",
+      "gearNotes": "Except reef fish species (groupers, snappers, seabass, amberjacks) and Longtail Bass.",
+      "sourcePage": 14
+    },
+    {
+      "species": "Jawfish",
+      "aliases": [],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Maximum size limit: 4\"",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Parrotfish (Marine Life)",
+      "aliases": [],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Maximum size limit: 12\"",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Porkfish",
+      "aliases": [],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Minimum size limit: 1 1/2\"",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Pufferfish, Burrfish, Balloonfish, Porcupinefish",
+      "aliases": [
+        "Sharpnose Pufferfish",
+        "Striped Burrfish",
+        "Spotted Burrfish",
+        "Balloonfish",
+        "Porcupinefish"
+      ],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Not specified",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Tangs and Surgeonfish",
+      "aliases": [],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Maximum size limit (fork length): 9\"",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Wrasse/Hogfish/Razorfish (Marine Life)",
+      "aliases": [
+        "Spanish Hogfish",
+        "Cuban Hogfish"
+      ],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Spanish Hogfish: 2-8\" slot limit; Cuban Hogfish: 3-8\" slot limit",
+      "season": "Open year-round",
+      "gearNotes": "Except Hogfish Snapper, which is regulated under Reef Fish rules.",
+      "sourcePage": 14
+    },
+    {
+      "species": "Other Marine Life Fish",
+      "aliases": [
+        "Basslets",
+        "Batfish",
+        "Blackbar Soldierfish",
+        "Blennies",
+        "Brotulas (Black and Key)",
+        "Cardinalfish",
+        "Clingfish",
+        "Cornetfish",
+        "Damselfish",
+        "Eels (Moray and Snake)",
+        "Frogfish",
+        "Hawkfish",
+        "High-hat/Jackknife-fish/Spotted Drum/Cubbyu",
+        "Pipefish",
+        "Reef Croakers",
+        "Seahorses",
+        "Sleepers",
+        "Yellow Stingray",
+        "Sweepers",
+        "Toadfish",
+        "Trumpetfish",
+        "Trunkfish/Cowfish"
+      ],
+      "category": "Marine Life - Fish",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "Not specified",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Anemones",
+      "aliases": [
+        "Corallimorphs",
+        "Zoanthids",
+        "Giant Anemone (Condylactis gigantea)"
+      ],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "Corallimorphs and Zoanthids: no more than 5 polyps of each landed per person per day, harvested with flexible blade no wider than 2\"; corallimorphs harvested as single polyps only; zero bag limit on Giant Anemone",
+      "sizeLimit": "N/A",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Conch, Queen",
+      "aliases": [],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "0 - Harvest prohibited",
+      "sizeLimit": "N/A",
+      "season": "Closed - harvest prohibited",
+      "sourcePage": 14
+    },
+    {
+      "species": "Corals: Hard, Stony, Fire & Black",
+      "aliases": [],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "0 - Harvest prohibited",
+      "sizeLimit": "N/A",
+      "season": "Closed - harvest prohibited",
+      "sourcePage": 14
+    },
+    {
+      "species": "Octocorals",
+      "aliases": [],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "No more than 6 octocoral colonies per person per day in any combination; harvest of attached substrate within 1\" of base permitted; harvest closes when quota met",
+      "sizeLimit": "N/A",
+      "season": "Open year-round until quota met",
+      "sourcePage": 14
+    },
+    {
+      "species": "Crab, Hermit (Marine Life)",
+      "aliases": [],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "N/A",
+      "season": "Open year-round",
+      "gearNotes": "Except Land Hermit Crabs.",
+      "sourcePage": 14
+    },
+    {
+      "species": "Crab, Horseshoe",
+      "aliases": [],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "0 - Harvest prohibited",
+      "sizeLimit": "N/A",
+      "season": "Closed - harvest prohibited",
+      "sourcePage": 14
+    },
+    {
+      "species": "Live Rock",
+      "aliases": [],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "0 - Harvest prohibited",
+      "sizeLimit": "N/A",
+      "season": "Closed - harvest prohibited",
+      "sourcePage": 14
+    },
+    {
+      "species": "Octopods",
+      "aliases": [],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species; bag limit of 2 live shellfish of any single species per harvester per day in Manatee County; harvest prohibited in Lee County",
+      "sizeLimit": "N/A",
+      "season": "Open year-round",
+      "gearNotes": "Except Common Octopus.",
+      "sourcePage": 14
+    },
+    {
+      "species": "Sea Fans",
+      "aliases": [
+        "Venus Sea Fan",
+        "Common (Purple) Sea Fan"
+      ],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species (for non-prohibited species)",
+      "sizeLimit": "N/A",
+      "season": "Harvest of Venus Sea Fan and Common (Purple) Sea Fan prohibited",
+      "sourcePage": 14
+    },
+    {
+      "species": "Siphonophores/Hydroids",
+      "aliases": [
+        "Fire Coral"
+      ],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species (excluding Fire Coral)",
+      "sizeLimit": "N/A",
+      "season": "Harvest of Fire Coral prohibited",
+      "sourcePage": 14
+    },
+    {
+      "species": "Sponges",
+      "aliases": [
+        "Sheepswool Sponge",
+        "Yellow Sponge",
+        "Grass Sponge",
+        "Glove Sponge",
+        "Finger Sponge",
+        "Wire Sponge",
+        "Reef Sponge",
+        "Velvet Sponge"
+      ],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "No more than 5 sponges per harvester per day in any combination (excludes listed named sponges)",
+      "sizeLimit": "N/A",
+      "season": "Open year-round",
+      "regionalNotes": "Harvest of substrate within 1\" of base permitted north and west of the southernmost point of Egmont Key; no substrate allowed south of Egmont Key.",
+      "sourcePage": 14
+    },
+    {
+      "species": "Starfish",
+      "aliases": [
+        "Bahama Starfish (Cushion Sea Star)"
+      ],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species (excluding Bahama Starfish); bag limit of 2 live shellfish of any single species per harvester per day in Manatee County; harvest prohibited in Lee County",
+      "sizeLimit": "N/A",
+      "season": "Harvest of Bahama Starfish prohibited",
+      "sourcePage": 14
+    },
+    {
+      "species": "Urchins",
+      "aliases": [
+        "Longspine Urchin"
+      ],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species (excluding Longspine Urchin); bag limit of 2 live shellfish of any single species per harvester per day in Manatee County; harvest prohibited in Lee County",
+      "sizeLimit": "N/A",
+      "season": "Harvest of Longspine Urchin prohibited; Sand Dollars & Sea Biscuits excepted from this group",
+      "sourcePage": 14
+    },
+    {
+      "species": "Other Marine Life Invertebrates",
+      "aliases": [
+        "Brittlestars",
+        "Decorator (Furcate Spider) Crab",
+        "False Arrow Crab",
+        "Green Clinging (Emerald) Crab",
+        "Nimble Spray (Urchin) Crab",
+        "Red Mithrax Crab",
+        "Red-Ridged Clinging Crab",
+        "Spotted Porcelain Crab",
+        "Yellowline Arrow Crab",
+        "Fileclams",
+        "Upside-down Jellyfish",
+        "Nudibranchs/Sea Slugs",
+        "Sea Cucumbers",
+        "Sea Lilies",
+        "Cleaner/Peppermint Shrimp",
+        "Coral Shrimp",
+        "Snapping Shrimp",
+        "Nassarius Snails",
+        "Starsnails",
+        "Featherduster Worms",
+        "Calcareous Tube Worms"
+      ],
+      "category": "Marine Life - Invertebrates",
+      "bagLimit": "General marine life bag limit: 20 organisms per person per day, max 5 of any one species",
+      "sizeLimit": "N/A",
+      "season": "Open year-round",
+      "sourcePage": 14
+    },
+    {
+      "species": "Marine Life Plants (Algae, Coralline Red; Caulerpa; Halimeda/Mermaid's Fan/Mermaid's Shaving Brush)",
+      "aliases": [
+        "Algae, Coralline Red",
+        "Caulerpa",
+        "Halimeda",
+        "Mermaid's Fan",
+        "Mermaid's Shaving Brush"
+      ],
+      "category": "Marine Life - Plants",
+      "bagLimit": "One gallon of tropical ornamental marine plants per day in any combination; 2 gallon maximum possession limit",
+      "sizeLimit": "N/A",
+      "season": "Open year-round",
+      "sourcePage": 14
+    }
+  ]
+}

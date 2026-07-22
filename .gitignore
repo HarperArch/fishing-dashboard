@@ -16,6 +16,16 @@ dev-dist
 !.env.example
 .vercel
 
+# Regulations pamphlet source PDFs are large binaries that change every
+# edition — only the extracted regulations/*.json dataset is committed.
+regulations/*.pdf
+
+# AI-agent skill bundles pulled in by the Neon/Clerk Vercel integrations —
+# vendored third-party reference docs for coding assistants, not app code.
+.agents/
+.claude/
+skills-lock.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

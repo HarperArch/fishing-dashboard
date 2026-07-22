@@ -1,4 +1,5 @@
-import { WifiOff, ExternalLink } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { WifiOff, ExternalLink, Search } from 'lucide-react';
 import { OFFLINE_REGS, OFFLINE_REGS_AS_OF } from '../lib/offlineRegs';
 import { getSpeciesInfo } from '../lib/speciesData';
 
@@ -12,6 +13,14 @@ export function OfflineReference() {
           Regulations change. Confirm via Chat or myfwc.com once you have signal before keeping a fish based on this alone.
         </p>
       </div>
+
+      <Link
+        to="/regulations"
+        className="flex items-center gap-1.5 text-xs text-teal-300 hover:text-teal-200"
+      >
+        <Search size={12} />
+        Have signal? Search the full regulations database →
+      </Link>
 
       <div className="space-y-3">
         {OFFLINE_REGS.map((r) => {

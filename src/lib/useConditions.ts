@@ -33,6 +33,8 @@ export interface ConditionsSnapshot {
     time: Date[];
     windSpeedMph: number[];
     pressureMb: number[];
+    waveHeightFt: number[];
+    seaSurfaceTempF: number[];
   };
 }
 
@@ -104,6 +106,19 @@ export function useConditions(coords: Coordinates | null): UseConditionsResult {
 
       const marineIdx = marine ? nearestHourIndex(marine.hourly.time, now) : -1;
 
+      // Per-hour marine lookups for the hourly arrays below — same
+      // nearest-hour approach as `marineIdx` above, just per timestamp
+      // since weather and marine hourly time arrays don't align 1:1
+      // (different forecast_days/past_days ranges).
+      const waveHeightFtHourly = weather.hourly.time.map((t) => {
+        const mIdx = marine ? nearestHourIndex(marine.hourly.time, new Date(t)) : -1;
+        return marine && mIdx >= 0 ? mToFt(marine.hourly.waveHeightM[mIdx]) : 0;
+      });
+      const seaSurfaceTempFHourly = weather.hourly.time.map((t) => {
+        const mIdx = marine ? nearestHourIndex(marine.hourly.time, new Date(t)) : -1;
+        return marine && mIdx >= 0 ? cToF(marine.hourly.seaSurfaceTempC[mIdx]) : 0;
+      });
+
       // Sum actual precipitation (not just probability) over the trailing 24h.
       let recentRainfallMm = 0;
       for (let i = Math.max(0, idx - 24); i <= idx; i++) {
@@ -136,6 +151,8 @@ export function useConditions(coords: Coordinates | null): UseConditionsResult {
           time: weather.hourly.time.map((t) => new Date(t)),
           windSpeedMph: weather.hourly.windSpeed10m,
           pressureMb: weather.hourly.pressureMsl,
+          waveHeightFt: waveHeightFtHourly,
+          seaSurfaceTempF: seaSurfaceTempFHourly,
         },
       };
 

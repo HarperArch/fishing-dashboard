@@ -32,7 +32,7 @@ export interface CatchLogEntry {
   spotId?: string;
   date: string;
   notes?: string;
-  photoDataUrl?: string;
+  photoUrl?: string;
   gearListId?: string;
 }
 

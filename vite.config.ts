@@ -5,6 +5,15 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig({
+  server: {
+    // `vercel dev` doesn't serve Vite's own dev-server endpoints reliably
+    // alongside the SPA-fallback rewrite in vercel.json (needed for
+    // production routing), so run plain `vite dev` for the app and proxy
+    // just /api to a `vercel dev` instance (see README) for local API testing.
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),

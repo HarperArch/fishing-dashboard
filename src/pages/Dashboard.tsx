@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, MapPin } from 'lucide-react';
+import { ExternalLink, MapPin, ChevronRight, Search } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 import { useConditions } from '../lib/useConditions';
 import { computeVerdict } from '../lib/verdict';
@@ -24,7 +24,7 @@ export function Dashboard() {
     return (
       <div className="rounded-xl border border-deep-700 bg-deep-900/50 p-6 text-center text-sand-200/70">
         <p className="mb-3">No spots saved yet.</p>
-        <Link to="/spots" className="text-teal-300 underline">
+        <Link to="/spots/new" className="text-teal-300 underline">
           Add your first spot
         </Link>
       </div>
@@ -58,7 +58,12 @@ export function Dashboard() {
 
       {data && (
         <>
-          <VerdictWidget verdict={verdict} />
+          <Link to="/hourly" className="block group">
+            <VerdictWidget verdict={verdict} />
+            <p className="mt-1.5 flex items-center gap-1 text-xs text-sand-200/40 group-hover:text-sand-200/60">
+              Tap for hour-by-hour detail <ChevronRight size={12} />
+            </p>
+          </Link>
 
           <section>
             <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-1">Bite Forecast</h2>
@@ -103,6 +108,9 @@ export function Dashboard() {
               <Link to="/chat" className="text-teal-300 underline text-sm">
                 Ask about size/bag limits, season, or technique →
               </Link>
+              <Link to="/regulations" className="text-teal-300 underline text-sm">
+                Search the regulations database →
+              </Link>
               <Link to="/reference" className="text-sand-200/50 underline text-sm">
                 Offline reference (no signal)
               </Link>
@@ -110,6 +118,14 @@ export function Dashboard() {
           </div>
         )}
       </section>
+
+      <Link
+        to="/regulations"
+        className="flex items-center gap-2 rounded-xl border border-deep-700 bg-deep-900/50 px-4 py-3 text-sm text-sand-200/80 hover:border-deep-600"
+      >
+        <span className="flex-1">Browse the full regulations database</span>
+        <Search size={14} className="text-teal-400" />
+      </Link>
 
       <Link
         to="/reports"

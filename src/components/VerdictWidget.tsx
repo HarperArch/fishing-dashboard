@@ -35,7 +35,7 @@ export function VerdictWidget({ verdict }: { verdict: Verdict }) {
       </div>
       {verdict.label !== 'No data yet' && (
         <p className={`font-display text-3xl mb-3 ${SCORE_COLOR(verdict.score)}`}>
-          {verdict.score}<span className="text-base text-sand-200/40">/100</span>
+          {verdict.score}<span className="text-base text-sand-200/40">%</span>
         </p>
       )}
       <ul className="space-y-1.5 text-sm text-sand-200/75">

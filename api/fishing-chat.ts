@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { errorResponse, requireUserId } from './_shared';
 
 // Node runtime (not edge): the Anthropic SDK's credential-resolution code
 // pulls in node:fs/node:path, which the edge bundler can't resolve.
@@ -32,14 +33,10 @@ interface ChatMessage {
   content: string;
 }
 
-function errorResponse(message: string, status: number): Response {
-  return new Response(JSON.stringify({ error: message }), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  });
-}
-
 export async function POST(req: Request): Promise<Response> {
+  const userId = await requireUserId(req);
+  if (typeof userId !== 'string') return userId;
+
   if (!process.env.ANTHROPIC_API_KEY) {
     return errorResponse('Server is not configured with an ANTHROPIC_API_KEY.', 500);
   }

@@ -1,24 +1,16 @@
-import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useMemo, useEffect, type ReactNode } from 'react';
 import type { Spot, CatchLogEntry, GearList, GearItem, Species } from '../types';
-import { storage, newId } from '../lib/storage';
-import { buildPresetGearLists } from '../lib/gearPresets';
-
-const DEFAULT_SPOTS: Spot[] = [
-  {
-    id: newId(),
-    name: 'Nassau Sound',
-    type: 'inlet',
-    coords: { lat: 30.502, lon: -81.436 },
-    notes: 'Placeholder spot — edit or delete and add your real go-to spots.',
-    createdAt: new Date().toISOString(),
-  },
-];
+import { storage } from '../lib/storage';
+import { useAuthedFetch } from '../lib/useAuthedFetch';
 
 interface AppStateValue {
+  loading: boolean;
+  loadError: string | null;
+
   spots: Spot[];
-  addSpot: (spot: Omit<Spot, 'id' | 'createdAt'>) => void;
-  updateSpot: (id: string, patch: Partial<Omit<Spot, 'id'>>) => void;
-  removeSpot: (id: string) => void;
+  addSpot: (spot: Omit<Spot, 'id' | 'createdAt'>) => Promise<void>;
+  updateSpot: (id: string, spot: Omit<Spot, 'id' | 'createdAt'>) => Promise<void>;
+  removeSpot: (id: string) => Promise<void>;
 
   activeSpotId: string | null;
   setActiveSpotId: (id: string | null) => void;
@@ -28,57 +20,96 @@ interface AppStateValue {
   setSelectedSpecies: (s: Species | null) => void;
 
   catchLog: CatchLogEntry[];
-  addCatch: (entry: Omit<CatchLogEntry, 'id'>) => void;
-  removeCatch: (id: string) => void;
+  addCatch: (entry: Omit<CatchLogEntry, 'id' | 'photoUrl'> & { photoDataUrl?: string }) => Promise<void>;
+  removeCatch: (id: string) => Promise<void>;
 
   gearLists: GearList[];
-  addGearList: (name: string) => void;
-  removeGearList: (id: string) => void;
-  renameGearList: (id: string, name: string) => void;
-  addGearItem: (listId: string, label: string) => void;
-  toggleGearItem: (listId: string, itemId: string) => void;
-  removeGearItem: (listId: string, itemId: string) => void;
+  addGearList: (name: string) => Promise<void>;
+  removeGearList: (id: string) => Promise<void>;
+  renameGearList: (id: string, name: string) => Promise<void>;
+  addGearItem: (listId: string, label: string) => Promise<void>;
+  toggleGearItem: (listId: string, itemId: string) => Promise<void>;
+  removeGearItem: (listId: string, itemId: string) => Promise<void>;
 }
 
 const AppStateContext = createContext<AppStateValue | null>(null);
 
+const jsonHeaders = { 'content-type': 'application/json' };
+
 export function AppStateProvider({ children }: { children: ReactNode }) {
-  const [spots, setSpots] = useState<Spot[]>(() => storage.read(storage.keys.spots, DEFAULT_SPOTS));
+  const authedFetch = useAuthedFetch();
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [spots, setSpots] = useState<Spot[]>([]);
   const [activeSpotId, setActiveSpotIdState] = useState<string | null>(() =>
-    storage.read(storage.keys.activeSpotId, spots[0]?.id ?? null)
+    storage.read(storage.keys.activeSpotId, null as string | null)
   );
   const [selectedSpecies, setSelectedSpeciesState] = useState<Species | null>(() =>
     storage.read(storage.keys.selectedSpecies, null as Species | null)
   );
-  const [catchLog, setCatchLog] = useState<CatchLogEntry[]>(() => storage.read(storage.keys.catchLog, []));
-  const [gearLists, setGearLists] = useState<GearList[]>(() =>
-    storage.read(storage.keys.gearLists, null as GearList[] | null) ?? buildPresetGearLists()
+  const [catchLog, setCatchLog] = useState<CatchLogEntry[]>([]);
+  const [gearLists, setGearLists] = useState<GearList[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [spotsRes, catchLogRes, gearListsRes] = await Promise.all([
+          authedFetch('/api/spots'),
+          authedFetch('/api/catches'),
+          authedFetch('/api/gear-lists'),
+        ]);
+        if (!spotsRes.ok || !catchLogRes.ok || !gearListsRes.ok) {
+          throw new Error('One or more requests failed');
+        }
+        const [spotsData, catchLogData, gearListsData]: [Spot[], CatchLogEntry[], GearList[]] = await Promise.all([
+          spotsRes.json(),
+          catchLogRes.json(),
+          gearListsRes.json(),
+        ]);
+        if (cancelled) return;
+        setSpots(spotsData);
+        setCatchLog(catchLogData);
+        setGearLists(gearListsData);
+        setActiveSpotIdState((prev) => prev ?? spotsData[0]?.id ?? null);
+      } catch {
+        if (!cancelled) setLoadError("Couldn't load your data. Check your connection and reload.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authedFetch]);
+
+  const addSpot: AppStateValue['addSpot'] = useCallback(
+    async (spot) => {
+      const res = await authedFetch('/api/spots', { method: 'POST', headers: jsonHeaders, body: JSON.stringify(spot) });
+      const created: Spot = await res.json();
+      setSpots((prev) => [...prev, created]);
+    },
+    [authedFetch]
   );
 
-  const addSpot: AppStateValue['addSpot'] = useCallback((spot) => {
-    setSpots((prev) => {
-      const next = [...prev, { ...spot, id: newId(), createdAt: new Date().toISOString() }];
-      storage.write(storage.keys.spots, next);
-      return next;
-    });
-  }, []);
+  const updateSpot: AppStateValue['updateSpot'] = useCallback(
+    async (id, spot) => {
+      const res = await authedFetch(`/api/spots?id=${id}`, { method: 'PATCH', headers: jsonHeaders, body: JSON.stringify(spot) });
+      const updated: Spot = await res.json();
+      setSpots((prev) => prev.map((s) => (s.id === id ? updated : s)));
+    },
+    [authedFetch]
+  );
 
-  const updateSpot: AppStateValue['updateSpot'] = useCallback((id, patch) => {
-    setSpots((prev) => {
-      const next = prev.map((s) => (s.id === id ? { ...s, ...patch } : s));
-      storage.write(storage.keys.spots, next);
-      return next;
-    });
-  }, []);
-
-  const removeSpot: AppStateValue['removeSpot'] = useCallback((id) => {
-    setSpots((prev) => {
-      const next = prev.filter((s) => s.id !== id);
-      storage.write(storage.keys.spots, next);
-      return next;
-    });
-    setActiveSpotIdState((prev) => (prev === id ? null : prev));
-  }, []);
+  const removeSpot: AppStateValue['removeSpot'] = useCallback(
+    async (id) => {
+      await authedFetch(`/api/spots?id=${id}`, { method: 'DELETE' });
+      setSpots((prev) => prev.filter((s) => s.id !== id));
+      setActiveSpotIdState((prev) => (prev === id ? null : prev));
+    },
+    [authedFetch]
+  );
 
   const setActiveSpotId = useCallback((id: string | null) => {
     setActiveSpotIdState(id);
@@ -90,82 +121,85 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     storage.write(storage.keys.selectedSpecies, s);
   }, []);
 
-  const addCatch: AppStateValue['addCatch'] = useCallback((entry) => {
-    setCatchLog((prev) => {
-      const next = [{ ...entry, id: newId() }, ...prev];
-      storage.write(storage.keys.catchLog, next);
-      return next;
-    });
-  }, []);
-
-  const removeCatch: AppStateValue['removeCatch'] = useCallback((id) => {
-    setCatchLog((prev) => {
-      const next = prev.filter((c) => c.id !== id);
-      storage.write(storage.keys.catchLog, next);
-      return next;
-    });
-  }, []);
-
-  const addGearList: AppStateValue['addGearList'] = useCallback(
-    (name) => {
-      setGearLists((prev) => {
-        const next = [...prev, { id: newId(), name, preset: 'custom' as const, items: [] as GearItem[] }];
-        storage.write(storage.keys.gearLists, next);
-        return next;
-      });
+  const addCatch: AppStateValue['addCatch'] = useCallback(
+    async (entry) => {
+      const res = await authedFetch('/api/catches', { method: 'POST', headers: jsonHeaders, body: JSON.stringify(entry) });
+      const created: CatchLogEntry = await res.json();
+      setCatchLog((prev) => [created, ...prev]);
     },
-    []
+    [authedFetch]
   );
 
-  const removeGearList: AppStateValue['removeGearList'] = useCallback((id) => {
-    setGearLists((prev) => {
-      const next = prev.filter((g) => g.id !== id);
-      storage.write(storage.keys.gearLists, next);
-      return next;
-    });
-  }, []);
+  const removeCatch: AppStateValue['removeCatch'] = useCallback(
+    async (id) => {
+      await authedFetch(`/api/catches?id=${id}`, { method: 'DELETE' });
+      setCatchLog((prev) => prev.filter((c) => c.id !== id));
+    },
+    [authedFetch]
+  );
 
-  const renameGearList: AppStateValue['renameGearList'] = useCallback((id, name) => {
-    setGearLists((prev) => {
-      const next = prev.map((g) => (g.id === id ? { ...g, name } : g));
-      storage.write(storage.keys.gearLists, next);
-      return next;
-    });
-  }, []);
+  const addGearList: AppStateValue['addGearList'] = useCallback(
+    async (name) => {
+      const res = await authedFetch('/api/gear-lists', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ name }) });
+      const created: GearList = await res.json();
+      setGearLists((prev) => [...prev, created]);
+    },
+    [authedFetch]
+  );
 
-  const addGearItem: AppStateValue['addGearItem'] = useCallback((listId, label) => {
-    setGearLists((prev) => {
-      const next = prev.map((g) =>
-        g.id === listId ? { ...g, items: [...g.items, { id: newId(), label, checked: false }] } : g
+  const removeGearList: AppStateValue['removeGearList'] = useCallback(
+    async (id) => {
+      await authedFetch(`/api/gear-lists?id=${id}`, { method: 'DELETE' });
+      setGearLists((prev) => prev.filter((g) => g.id !== id));
+    },
+    [authedFetch]
+  );
+
+  const renameGearList: AppStateValue['renameGearList'] = useCallback(
+    async (id, name) => {
+      await authedFetch(`/api/gear-lists?id=${id}`, { method: 'PATCH', headers: jsonHeaders, body: JSON.stringify({ name }) });
+      setGearLists((prev) => prev.map((g) => (g.id === id ? { ...g, name } : g)));
+    },
+    [authedFetch]
+  );
+
+  const addGearItem: AppStateValue['addGearItem'] = useCallback(
+    async (listId, label) => {
+      const res = await authedFetch('/api/gear-items', {
+        method: 'POST',
+        headers: jsonHeaders,
+        body: JSON.stringify({ gearListId: listId, label }),
+      });
+      const created: GearItem = await res.json();
+      setGearLists((prev) => prev.map((g) => (g.id === listId ? { ...g, items: [...g.items, created] } : g)));
+    },
+    [authedFetch]
+  );
+
+  const toggleGearItem: AppStateValue['toggleGearItem'] = useCallback(
+    async (listId, itemId) => {
+      const res = await authedFetch(`/api/gear-items?id=${itemId}`, { method: 'PATCH' });
+      const updated: GearItem = await res.json();
+      setGearLists((prev) =>
+        prev.map((g) => (g.id === listId ? { ...g, items: g.items.map((it) => (it.id === itemId ? updated : it)) } : g))
       );
-      storage.write(storage.keys.gearLists, next);
-      return next;
-    });
-  }, []);
+    },
+    [authedFetch]
+  );
 
-  const toggleGearItem: AppStateValue['toggleGearItem'] = useCallback((listId, itemId) => {
-    setGearLists((prev) => {
-      const next = prev.map((g) =>
-        g.id === listId
-          ? { ...g, items: g.items.map((it) => (it.id === itemId ? { ...it, checked: !it.checked } : it)) }
-          : g
-      );
-      storage.write(storage.keys.gearLists, next);
-      return next;
-    });
-  }, []);
-
-  const removeGearItem: AppStateValue['removeGearItem'] = useCallback((listId, itemId) => {
-    setGearLists((prev) => {
-      const next = prev.map((g) => (g.id === listId ? { ...g, items: g.items.filter((it) => it.id !== itemId) } : g));
-      storage.write(storage.keys.gearLists, next);
-      return next;
-    });
-  }, []);
+  const removeGearItem: AppStateValue['removeGearItem'] = useCallback(
+    async (listId, itemId) => {
+      await authedFetch(`/api/gear-items?id=${itemId}`, { method: 'DELETE' });
+      setGearLists((prev) => prev.map((g) => (g.id === listId ? { ...g, items: g.items.filter((it) => it.id !== itemId) } : g)));
+    },
+    [authedFetch]
+  );
 
   const activeSpot = useMemo(() => spots.find((s) => s.id === activeSpotId) ?? spots[0] ?? null, [spots, activeSpotId]);
 
   const value: AppStateValue = {
+    loading,
+    loadError,
     spots,
     addSpot,
     updateSpot,

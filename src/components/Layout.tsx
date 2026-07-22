@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { Waves, MapPin, MessageCircle, BookMarked, Backpack } from 'lucide-react';
+import { UserButton } from '@clerk/clerk-react';
+import { Waves, MapPin, MessageCircle, BookMarked, Backpack, Scale } from 'lucide-react';
+import { useAppState } from '../context/AppState';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: Waves, end: true },
@@ -7,19 +9,37 @@ const NAV_ITEMS = [
   { to: '/chat', label: 'Chat', icon: MessageCircle },
   { to: '/log', label: 'Log', icon: BookMarked },
   { to: '/gear', label: 'Gear', icon: Backpack },
+  { to: '/regulations', label: 'Regs', icon: Scale },
 ];
 
 export function Layout() {
+  const { loading, loadError } = useAppState();
+
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="sticky top-0 z-20 border-b border-deep-800 bg-deep-950/90 backdrop-blur px-4 py-3">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-deep-800 bg-deep-950/90 backdrop-blur px-4 py-3">
         <h1 className="font-display text-lg tracking-wide text-sand-200">
           🎣 Shel's Fishing Dashboard
         </h1>
+        <UserButton />
       </header>
 
       <main className="flex-1 px-4 pb-24 pt-4 max-w-2xl w-full mx-auto">
-        <Outlet />
+        {loading ? (
+          <p className="text-center text-sm text-sand-200/50 py-12">Loading your data…</p>
+        ) : loadError ? (
+          <div className="text-center py-12 space-y-3">
+            <p className="text-sm text-sun-400">{loadError}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="rounded-lg border border-deep-700 px-4 py-2 text-sm text-sand-200/70"
+            >
+              Reload
+            </button>
+          </div>
+        ) : (
+          <Outlet />
+        )}
       </main>
 
       <nav className="fixed bottom-0 left-0 right-0 z-20 border-t border-deep-800 bg-deep-900/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">

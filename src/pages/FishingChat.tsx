@@ -1,15 +1,18 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Send, ExternalLink, ShieldAlert, WifiOff } from 'lucide-react';
 import type { ChatMessage } from '../types';
 import { newId } from '../lib/storage';
+import { useAuthedFetch } from '../lib/useAuthedFetch';
 
 const RESET_MARKER = '[[FISH_RESET]]';
 const SOURCES_MARKER = '[[FISH_SOURCES]]';
 
 export function FishingChat() {
+  const authedFetch = useAuthedFetch();
+  const [searchParams] = useSearchParams();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(() => searchParams.get('q') ?? '');
   const [streaming, setStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -31,7 +34,7 @@ export function FishingChat() {
     setStreaming(true);
 
     try {
-      const res = await fetch('/api/fishing-chat', {
+      const res = await authedFetch('/api/fishing-chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ messages: nextMessages.map((m) => ({ role: m.role, content: m.content })) }),
