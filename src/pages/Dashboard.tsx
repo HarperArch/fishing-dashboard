@@ -7,6 +7,7 @@ import { computeVerdict } from '../lib/verdict';
 import { computeBiteTimeline } from '../lib/biteTimeline';
 import { VerdictWidget } from '../components/VerdictWidget';
 import { TideChart } from '../components/TideChart';
+import { CurrentChart } from '../components/CurrentChart';
 import { ConditionsGrid } from '../components/ConditionsGrid';
 import { BiteTimeline } from '../components/BiteTimeline';
 import { WaterQualityBanner } from '../components/WaterQualityBanner';
@@ -82,6 +83,19 @@ export function Dashboard() {
               {data.tideStation && (
                 <p className="text-xs text-sand-200/40 mt-2">
                   Nearest NOAA station: {data.tideStation.name} ({data.tideStationDistanceMiles?.toFixed(1)} mi)
+                </p>
+              )}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-2">Current</h2>
+            <div className="rounded-xl border border-deep-700 bg-deep-900/50 p-3.5">
+              <CurrentChart currents={data.currents} />
+              {errors.currents && <p className="text-xs text-sun-400 mt-2">Current station unavailable: {errors.currents}</p>}
+              {data.currentStation && (
+                <p className="text-xs text-sand-200/40 mt-2">
+                  Nearest NOAA station: {data.currentStation.name} ({data.currentStationDistanceMiles?.toFixed(1)} mi)
                 </p>
               )}
             </div>

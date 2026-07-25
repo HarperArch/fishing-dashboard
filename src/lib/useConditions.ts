@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchWeather, fetchMarine, nearestHourIndex, weatherCodeDescriptions, type WeatherData, type MarineData } from './api/openMeteo';
 import { findNearestTideStation, fetchTidePredictions, type TideEvent, type TideStation } from './api/noaaTides';
+import { findNearestCurrentStation, fetchCurrentPredictions, type CurrentEvent, type CurrentStation } from './api/noaaCurrents';
 import { getSolunarTimes, getMoonPhase, type SolunarResult, type MoonPhaseInfo } from './solunar';
 import type { Coordinates } from '../types';
 
@@ -26,6 +27,9 @@ export interface ConditionsSnapshot {
   tides: TideEvent[];
   tideStation: TideStation | null;
   tideStationDistanceMiles: number | null;
+  currents: CurrentEvent[];
+  currentStation: CurrentStation | null;
+  currentStationDistanceMiles: number | null;
   solunar: SolunarResult;
   moon: MoonPhaseInfo;
   /** Hourly forecast for today, used to score bite windows across the day rather than just "now". */
@@ -41,7 +45,7 @@ export interface ConditionsSnapshot {
 interface UseConditionsResult {
   data: ConditionsSnapshot | null;
   loading: boolean;
-  errors: { weather?: string; marine?: string; tides?: string };
+  errors: { weather?: string; marine?: string; tides?: string; currents?: string };
 }
 
 const mToFt = (m: number) => m * 3.28084;
@@ -66,11 +70,14 @@ export function useConditions(coords: Coordinates | null): UseConditionsResult {
         findNearestTideStation(coords.lat, coords.lon).then(({ station, distanceMiles }) =>
           fetchTidePredictions(station.id, now).then((tides) => ({ tides, station, distanceMiles }))
         ),
+        findNearestCurrentStation(coords.lat, coords.lon).then(({ station, distanceMiles }) =>
+          fetchCurrentPredictions(station.id, now).then((currents) => ({ currents, station, distanceMiles }))
+        ),
       ]);
 
       if (cancelled) return;
 
-      const [weatherRes, marineRes, tideRes] = results;
+      const [weatherRes, marineRes, tideRes, currentRes] = results;
       const nextErrors: UseConditionsResult['errors'] = {};
 
       const weather: WeatherData | null = weatherRes.status === 'fulfilled' ? weatherRes.value : null;
@@ -88,6 +95,17 @@ export function useConditions(coords: Coordinates | null): UseConditionsResult {
         tideStationDistanceMiles = tideRes.value.distanceMiles;
       } else {
         nextErrors.tides = String(tideRes.reason?.message ?? tideRes.reason);
+      }
+
+      let currents: CurrentEvent[] = [];
+      let currentStation: CurrentStation | null = null;
+      let currentStationDistanceMiles: number | null = null;
+      if (currentRes.status === 'fulfilled') {
+        currents = currentRes.value.currents;
+        currentStation = currentRes.value.station;
+        currentStationDistanceMiles = currentRes.value.distanceMiles;
+      } else {
+        nextErrors.currents = String(currentRes.reason?.message ?? currentRes.reason);
       }
 
       setErrors(nextErrors);
@@ -145,6 +163,9 @@ export function useConditions(coords: Coordinates | null): UseConditionsResult {
         tides,
         tideStation,
         tideStationDistanceMiles,
+        currents,
+        currentStation,
+        currentStationDistanceMiles,
         solunar: getSolunarTimes(now, coords.lat, coords.lon),
         moon: getMoonPhase(now),
         hourly: {

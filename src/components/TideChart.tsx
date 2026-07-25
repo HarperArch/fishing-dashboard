@@ -18,7 +18,7 @@ export function TideChart({ tides }: { tides: TideEvent[] }) {
   const width = 320;
   const height = 120;
   const padX = 12;
-  const padY = 20;
+  const padY = 28;
 
   const minTime = today[0].time.getTime();
   const maxTime = today[today.length - 1].time.getTime();
@@ -32,20 +32,49 @@ export function TideChart({ tides }: { tides: TideEvent[] }) {
   const now = new Date();
   const nowX = x(Math.min(Math.max(now.getTime(), minTime), maxTime));
 
+  // Rough per-character width at fontSize 10 in viewBox units — used to skip
+  // a label when it would overlap the previously drawn one, rather than
+  // letting adjacent labels render on top of each other.
+  const estWidth = (s: string) => s.length * 5.3;
+  let lastLabelEnd = -Infinity;
+
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto">
       <polyline points={points} fill="none" stroke="var(--color-teal-400)" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
       {now.getTime() >= minTime && now.getTime() <= maxTime && (
         <line x1={nowX} y1={0} x2={nowX} y2={height - padY} stroke="var(--color-sun-400)" strokeDasharray="3 3" strokeWidth={1.5} />
       )}
-      {today.map((t, i) => (
-        <g key={i}>
-          <circle cx={x(t.time.getTime())} cy={y(t.heightFt)} r={4} fill={t.type === 'high' ? 'var(--color-tide-rising)' : 'var(--color-tide-falling)'} />
-          <text x={x(t.time.getTime())} y={y(t.heightFt) - 10} textAnchor="middle" fontSize={10} fill="var(--color-sand-300)">
-            {t.type === 'high' ? 'H' : 'L'} {formatTime(t.time)}
-          </text>
-        </g>
-      ))}
+      {today.map((t, i) => {
+        const cx = x(t.time.getTime());
+        const cy = y(t.heightFt);
+        const anchor = i === 0 ? 'start' : i === today.length - 1 ? 'end' : 'middle';
+        const text = `${t.type === 'high' ? 'H' : 'L'} ${formatTime(t.time)}`;
+        const w = estWidth(text);
+        const left = anchor === 'start' ? cx : anchor === 'end' ? cx - w : cx - w / 2;
+        const showLabel = left > lastLabelEnd + 4;
+        if (showLabel) lastLabelEnd = left + w;
+
+        return (
+          <g key={i}>
+            <circle cx={cx} cy={cy} r={4} fill={t.type === 'high' ? 'var(--color-tide-rising)' : 'var(--color-tide-falling)'} />
+            {showLabel && (
+              <text
+                x={cx}
+                y={cy - 10}
+                textAnchor={anchor}
+                fontSize={10}
+                fill="var(--color-sand-300)"
+                stroke="var(--color-deep-950)"
+                strokeWidth={3}
+                strokeLinejoin="round"
+                paintOrder="stroke"
+              >
+                {text}
+              </text>
+            )}
+          </g>
+        );
+      })}
     </svg>
   );
 }

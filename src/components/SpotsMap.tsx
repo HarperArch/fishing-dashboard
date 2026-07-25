@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import type { Spot } from '../types';
+import { useGulfStream } from '../lib/useGulfStream';
 
 const pinIcon = (active: boolean) =>
   L.divIcon({
@@ -64,6 +65,7 @@ export function SpotsMap({
   pendingPin?: { lat: number; lon: number } | null;
 }) {
   const activeSpot = spots.find((s) => s.id === activeSpotId) ?? null;
+  const { points: gulfStreamPoints, asOf: gulfStreamAsOf } = useGulfStream();
   const defaultCenter: [number, number] =
     center ??
     (pendingPin
@@ -75,30 +77,46 @@ export function SpotsMap({
           : [30.502, -81.436]);
 
   return (
-    <div className="h-[50vh] min-h-[300px] max-h-[500px] w-full overflow-hidden rounded-xl border border-deep-700">
-      <MapContainer center={defaultCenter} zoom={11} style={{ height: '100%', width: '100%' }}>
-        <TileLayer
-          attribution='&copy; OpenStreetMap contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        {activeSpot && <RecenterOnActive lat={activeSpot.coords.lat} lon={activeSpot.coords.lon} />}
-        {pickMode && onPick && <ClickCapture onPick={onPick} />}
-        {spots.map((s) => (
-          <Marker
-            key={s.id}
-            position={[s.coords.lat, s.coords.lon]}
-            icon={pinIcon(s.id === activeSpotId)}
-            eventHandlers={{ click: () => onSelect(s.id) }}
-          >
-            <Popup>{s.name}</Popup>
-          </Marker>
-        ))}
-        {pendingPin && (
-          <Marker position={[pendingPin.lat, pendingPin.lon]} icon={pendingPinIcon()}>
-            <Popup>New spot location</Popup>
-          </Marker>
+    <div className="space-y-1.5">
+      <div className="relative h-[50vh] min-h-[300px] max-h-[500px] w-full overflow-hidden rounded-xl border border-deep-700">
+        <MapContainer center={defaultCenter} zoom={11} style={{ height: '100%', width: '100%' }}>
+          <TileLayer
+            attribution='&copy; OpenStreetMap contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+          {activeSpot && <RecenterOnActive lat={activeSpot.coords.lat} lon={activeSpot.coords.lon} />}
+          {pickMode && onPick && <ClickCapture onPick={onPick} />}
+          {gulfStreamPoints.length > 0 && (
+            <Polyline positions={gulfStreamPoints} pathOptions={{ color: '#ffb84d', weight: 3, opacity: 0.75, dashArray: '6 6' }} />
+          )}
+          {spots.map((s) => (
+            <Marker
+              key={s.id}
+              position={[s.coords.lat, s.coords.lon]}
+              icon={pinIcon(s.id === activeSpotId)}
+              eventHandlers={{ click: () => onSelect(s.id) }}
+            >
+              <Popup>{s.name}</Popup>
+            </Marker>
+          ))}
+          {pendingPin && (
+            <Marker position={[pendingPin.lat, pendingPin.lon]} icon={pendingPinIcon()}>
+              <Popup>New spot location</Popup>
+            </Marker>
+          )}
+        </MapContainer>
+        {gulfStreamPoints.length > 0 && (
+          <div className="pointer-events-none absolute right-2 top-2 z-[1000] flex items-center gap-1.5 rounded-md bg-deep-950/80 px-2 py-1 text-xs text-sand-200/90 backdrop-blur">
+            <svg width="16" height="8" viewBox="0 0 16 8">
+              <line x1="0" y1="4" x2="16" y2="4" stroke="#ffb84d" strokeWidth="2" strokeDasharray="3 2" />
+            </svg>
+            Gulf Stream
+          </div>
         )}
-      </MapContainer>
+      </div>
+      {gulfStreamAsOf && (
+        <p className="text-xs text-sand-200/40">Gulf Stream position (NAVO, as of {gulfStreamAsOf})</p>
+      )}
     </div>
   );
 }
