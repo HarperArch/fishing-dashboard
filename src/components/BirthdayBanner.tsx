@@ -6,13 +6,16 @@ import { storage } from '../lib/storage';
 // Only ever meant for one specific new account (a birthday gift) — shows
 // once, right after that account is first created, then never again.
 const NEW_ACCOUNT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+// Self-expiring: after this, the banner never shows for anyone, even a
+// brand-new account — no manual cleanup needed once the birthday's passed.
+const FEATURE_CUTOFF = new Date('2026-07-26T00:00:00');
 
 export function BirthdayBanner() {
   const { user } = useUser();
   const [dismissed, setDismissed] = useState(() => storage.read(storage.keys.birthdayBannerDismissed, false));
 
   const isNewAccount = !!user?.createdAt && Date.now() - user.createdAt.getTime() < NEW_ACCOUNT_WINDOW_MS;
-  if (dismissed || !isNewAccount) return null;
+  if (dismissed || !isNewAccount || Date.now() >= FEATURE_CUTOFF.getTime()) return null;
 
   const dismiss = () => {
     storage.write(storage.keys.birthdayBannerDismissed, true);
