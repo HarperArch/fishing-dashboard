@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { LocateFixed, Loader2 } from 'lucide-react';
 import type { Spot } from '../types';
 import { useGulfStream } from '../lib/useGulfStream';
 
@@ -47,6 +48,54 @@ function RecenterOnActive({ lat, lon }: { lat: number; lon: number }) {
   return null;
 }
 
+// Floating "locate me" control — flies the map to the browser's current GPS
+// position, and (when actively picking a spot location) drops/updates the
+// pending pin there too, same as tapping that spot on the map would.
+function LocateButton({ pickMode, onPick }: { pickMode?: boolean; onPick?: (lat: number, lon: number) => void }) {
+  const map = useMap();
+  const [locating, setLocating] = useState(false);
+  const [error, setError] = useState(false);
+
+  const locate = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!navigator.geolocation) {
+      setError(true);
+      return;
+    }
+    setLocating(true);
+    setError(false);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        map.flyTo([latitude, longitude], Math.max(map.getZoom(), 15), { duration: 0.75 });
+        if (pickMode && onPick) onPick(latitude, longitude);
+        setLocating(false);
+      },
+      () => {
+        setError(true);
+        setLocating(false);
+      },
+      { timeout: 8000, maximumAge: 60000 }
+    );
+  };
+
+  return (
+    <button
+      onClick={locate}
+      title="Use my current location"
+      disabled={locating}
+      className="absolute bottom-2 left-2 z-[1000] flex h-9 w-9 items-center justify-center rounded-full border border-deep-700 bg-deep-950/90 text-teal-300 shadow-lg backdrop-blur hover:border-teal-400 disabled:opacity-50"
+    >
+      {locating ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
+      {error && (
+        <span className="absolute bottom-full left-0 mb-1.5 whitespace-nowrap rounded-md bg-deep-950/95 px-2 py-1 text-xs text-sun-400">
+          Couldn't get your location
+        </span>
+      )}
+    </button>
+  );
+}
+
 export function SpotsMap({
   spots,
   activeSpotId,
@@ -86,6 +135,7 @@ export function SpotsMap({
           />
           {activeSpot && <RecenterOnActive lat={activeSpot.coords.lat} lon={activeSpot.coords.lon} />}
           {pickMode && onPick && <ClickCapture onPick={onPick} />}
+          <LocateButton pickMode={pickMode} onPick={onPick} />
           {gulfStreamPoints.length > 0 && (
             <Polyline positions={gulfStreamPoints} pathOptions={{ color: '#ffb84d', weight: 3, opacity: 0.75, dashArray: '6 6' }} />
           )}
