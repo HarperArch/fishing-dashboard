@@ -2,6 +2,7 @@ import { NavLink, Outlet, Link } from 'react-router-dom';
 import { UserButton } from '@clerk/clerk-react';
 import { Waves, MapPin, MessageCircle, BookMarked, Backpack, Scale, HelpCircle, Fish } from 'lucide-react';
 import { useAppState } from '../context/AppState';
+import { BirthdayBanner } from './BirthdayBanner';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: Waves, end: true },
@@ -17,6 +18,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-svh flex-col">
+      <BirthdayBanner />
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-deep-800 bg-deep-950/90 backdrop-blur px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
         <Link to="/" className="flex items-center gap-2.5">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-teal-300 to-teal-400 text-deep-950 shadow-[0_2px_14px_-2px_rgba(47,182,168,0.55)]">

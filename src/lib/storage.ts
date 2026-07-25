@@ -20,6 +20,7 @@ export const storage = {
   write,
   keys: {
     activeSpotId: 'fishing:activeSpotId',
+    birthdayBannerDismissed: 'fishing:birthdayBannerDismissed',
   },
 } as const;
 
