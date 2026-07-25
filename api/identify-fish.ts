@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { errorResponse, jsonResponse, parseImageDataUrl, requireUserId } from './_shared.js';
+import { errorResponse, getSql, jsonResponse, parseImageDataUrl, requireUserId } from './_shared.js';
 
 // Node runtime (not edge): uses node:crypto for the upload checksum.
 export const config = { runtime: 'nodejs' };
@@ -20,7 +20,9 @@ const KNOWN_SPECIES_IDS = [
 type KnownSpeciesId = (typeof KNOWN_SPECIES_IDS)[number];
 
 export interface IdentifyFishResult {
-  commonName: string;
+  commonName: string | null;
+  scientificName: string;
+  regsId: string | null;
   matchedSpeciesId: KnownSpeciesId | 'unknown';
   confidence: 'high' | 'medium' | 'low';
   notes: string;
@@ -146,7 +148,9 @@ export async function POST(req: Request): Promise<Response> {
 
     if (!topSpecies) {
       const result: IdentifyFishResult = {
-        commonName: '',
+        commonName: null,
+        scientificName: '',
+        regsId: null,
         matchedSpeciesId: 'unknown',
         confidence: 'low',
         notes: "Didn't detect a recognizable fish in that photo — try a clearer, well-lit shot of the whole fish.",
@@ -155,8 +159,20 @@ export async function POST(req: Request): Promise<Response> {
     }
 
     const known = SCIENTIFIC_NAME_TO_SPECIES[topSpecies.name.toLowerCase()];
+
+    // Look up a real common name (and, if unambiguous, the exact regulations
+    // row to autoselect) against the regs table's scientific names — this is
+    // a separate, more general lookup than the curated-10 map above, since
+    // it covers all 91 tracked species rather than just 10.
+    const sql = getSql();
+    const regMatches = (await sql`
+      select id, species from regulations where lower(scientific_name) = lower(${topSpecies.name})
+    `) as { id: string; species: string }[];
+
     const result: IdentifyFishResult = {
-      commonName: known?.commonName ?? topSpecies.name,
+      commonName: regMatches[0]?.species ?? null,
+      scientificName: topSpecies.name,
+      regsId: regMatches.length === 1 ? regMatches[0].id : null,
       matchedSpeciesId: known?.id ?? 'unknown',
       confidence: confidenceFromAccuracy(topSpecies.accuracy),
       notes: known

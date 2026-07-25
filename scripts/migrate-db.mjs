@@ -196,9 +196,14 @@ await sql`
     waters text,
     source_page int not null,
     source_document text not null,
-    as_of text
+    as_of text,
+    scientific_name text
   )
 `;
+
+// Upgrade path for the already-live regulations table — populated separately
+// by scripts/enrich-regs-scientific-names.mjs, not backfilled here.
+await sql`alter table regulations add column if not exists scientific_name text`;
 
 console.log('Tables ready.');
 

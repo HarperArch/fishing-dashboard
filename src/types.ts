@@ -26,7 +26,7 @@ export type Species =
 
 export interface CatchLogEntry {
   id: string;
-  species: Species;
+  species: string;
   sizeInches?: number;
   weightLbs?: number;
   spotId?: string;
