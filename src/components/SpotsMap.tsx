@@ -150,8 +150,22 @@ export function SpotsMap({
             </Marker>
           ))}
           {pendingPin && (
-            <Marker position={[pendingPin.lat, pendingPin.lon]} icon={pendingPinIcon()}>
-              <Popup>New spot location</Popup>
+            <Marker
+              position={[pendingPin.lat, pendingPin.lon]}
+              icon={pendingPinIcon()}
+              draggable={!!onPick}
+              eventHandlers={
+                onPick
+                  ? {
+                      dragend: (e) => {
+                        const pos = (e.target as L.Marker).getLatLng();
+                        onPick(pos.lat, pos.lng);
+                      },
+                    }
+                  : undefined
+              }
+            >
+              <Popup>Drag to fine-tune the location</Popup>
             </Marker>
           )}
         </MapContainer>
