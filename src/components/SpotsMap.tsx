@@ -4,6 +4,13 @@ import L from 'leaflet';
 import { LocateFixed, Loader2 } from 'lucide-react';
 import type { Spot } from '../types';
 import { useGulfStream } from '../lib/useGulfStream';
+import { useBuoys, type Buoy } from '../lib/useBuoys';
+import { haversineMiles } from '../lib/geo';
+
+const BUOY_RADIUS_MILES = 75;
+const mToFt = (m: number) => m * 3.28084;
+const cToF = (c: number) => (c * 9) / 5 + 32;
+const msToMph = (ms: number) => ms * 2.23694;
 
 const pinIcon = (active: boolean) =>
   L.divIcon({
@@ -17,6 +24,40 @@ const pinIcon = (active: boolean) =>
     iconSize: [16, 16],
     iconAnchor: [8, 8],
   });
+
+const buoyIcon = () =>
+  L.divIcon({
+    className: '',
+    html: `<div style="
+      width:11px;height:11px;
+      background:#7fe7c4;
+      border:1.5px solid #041418;
+      box-shadow:0 0 0 1.5px rgba(127,231,196,0.4);
+    "></div>`,
+    iconSize: [11, 11],
+    iconAnchor: [5, 5],
+  });
+
+function BuoyPopup({ buoy }: { buoy: Buoy }) {
+  const time = new Date(buoy.time).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return (
+    <div className="space-y-0.5 text-xs">
+      <p className="font-display text-sm">Buoy {buoy.id}</p>
+      {buoy.waveHeightM !== null && <p>Wave height: {mToFt(buoy.waveHeightM).toFixed(1)} ft</p>}
+      {buoy.dominantPeriodS !== null && <p>Wave period: {buoy.dominantPeriodS}s</p>}
+      {buoy.waterTempC !== null && <p>Water temp: {cToF(buoy.waterTempC).toFixed(0)}°F</p>}
+      {buoy.airTempC !== null && <p>Air temp: {cToF(buoy.airTempC).toFixed(0)}°F</p>}
+      {buoy.windSpeedMs !== null && (
+        <p>
+          Wind: {msToMph(buoy.windSpeedMs).toFixed(0)} mph
+          {buoy.windGustMs !== null && ` (gust ${msToMph(buoy.windGustMs).toFixed(0)})`}
+        </p>
+      )}
+      {buoy.pressureHpa !== null && <p>Pressure: {Math.round(buoy.pressureHpa)} mb</p>}
+      <p className="text-sand-200/50">As of {time}</p>
+    </div>
+  );
+}
 
 const pendingPinIcon = () =>
   L.divIcon({
@@ -115,6 +156,7 @@ export function SpotsMap({
 }) {
   const activeSpot = spots.find((s) => s.id === activeSpotId) ?? null;
   const { points: gulfStreamPoints, asOf: gulfStreamAsOf } = useGulfStream();
+  const { buoys } = useBuoys();
   const defaultCenter: [number, number] =
     center ??
     (pendingPin
@@ -124,6 +166,7 @@ export function SpotsMap({
         : spots[0]
           ? [spots[0].coords.lat, spots[0].coords.lon]
           : [30.502, -81.436]);
+  const nearbyBuoys = buoys.filter((b) => haversineMiles(defaultCenter[0], defaultCenter[1], b.lat, b.lon) <= BUOY_RADIUS_MILES);
 
   return (
     <div className="space-y-1.5">
@@ -139,6 +182,13 @@ export function SpotsMap({
           {gulfStreamPoints.length > 0 && (
             <Polyline positions={gulfStreamPoints} pathOptions={{ color: '#ffb84d', weight: 3, opacity: 0.75, dashArray: '6 6' }} />
           )}
+          {nearbyBuoys.map((b) => (
+            <Marker key={b.id} position={[b.lat, b.lon]} icon={buoyIcon()}>
+              <Popup>
+                <BuoyPopup buoy={b} />
+              </Popup>
+            </Marker>
+          ))}
           {spots.map((s) => (
             <Marker
               key={s.id}
@@ -169,12 +219,22 @@ export function SpotsMap({
             </Marker>
           )}
         </MapContainer>
-        {gulfStreamPoints.length > 0 && (
-          <div className="pointer-events-none absolute right-2 top-2 z-[1000] flex items-center gap-1.5 rounded-md bg-deep-950/80 px-2 py-1 text-xs text-sand-200/90 backdrop-blur">
-            <svg width="16" height="8" viewBox="0 0 16 8">
-              <line x1="0" y1="4" x2="16" y2="4" stroke="#ffb84d" strokeWidth="2" strokeDasharray="3 2" />
-            </svg>
-            Gulf Stream
+        {(gulfStreamPoints.length > 0 || nearbyBuoys.length > 0) && (
+          <div className="pointer-events-none absolute right-2 top-2 z-[1000] space-y-1 rounded-md bg-deep-950/80 px-2 py-1.5 text-xs text-sand-200/90 backdrop-blur">
+            {gulfStreamPoints.length > 0 && (
+              <div className="flex items-center gap-1.5">
+                <svg width="16" height="8" viewBox="0 0 16 8" className="shrink-0">
+                  <line x1="0" y1="4" x2="16" y2="4" stroke="#ffb84d" strokeWidth="2" strokeDasharray="3 2" />
+                </svg>
+                Gulf Stream
+              </div>
+            )}
+            {nearbyBuoys.length > 0 && (
+              <div className="flex items-center gap-1.5">
+                <span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: '#7fe7c4', border: '1.5px solid #041418' }} />
+                Buoy
+              </div>
+            )}
           </div>
         )}
       </div>
