@@ -24,6 +24,9 @@ export function SpeciesPicker({
           <p><span className="text-sand-200/50">Season: </span>{selected.season}</p>
           {selected.waters && <p><span className="text-sand-200/50">Waters: </span>{selected.waters}</p>}
           {selected.regionalNotes && <p className="text-xs text-sun-400/90">{selected.regionalNotes}</p>}
+          <p className="text-xs text-sand-200/40">
+            Florida state waters only (3 nm Atlantic / 9 nm Gulf) — federal water isn't covered here.
+          </p>
           <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
             <Link
               to={`/chat?q=${encodeURIComponent(`What are the current Florida regulations for ${selected.species}?`)}`}

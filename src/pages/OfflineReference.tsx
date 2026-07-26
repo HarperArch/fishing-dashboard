@@ -11,6 +11,8 @@ export function OfflineReference() {
         <p>
           Cached snapshot as of <strong>{OFFLINE_REGS_AS_OF}</strong> — works with no signal, but is NOT live.
           Regulations change. Confirm via Chat or myfwc.com once you have signal before keeping a fish based on this alone.
+          Florida <strong>state</strong> waters only (3 nm offshore on the Atlantic coast, 9 nm on the Gulf coast) —
+          federal water beyond that isn't covered here.
         </p>
       </div>
 

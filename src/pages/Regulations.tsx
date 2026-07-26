@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, WifiOff } from 'lucide-react';
+import { Search, ShieldAlert, WifiOff } from 'lucide-react';
 import { useRegulations, matchesQuery } from '../lib/useRegulations';
 
 export function Regulations() {
@@ -17,6 +17,15 @@ export function Regulations() {
         <p className="text-xs text-sand-200/50 mt-0.5">
           {entries.length > 0 ? `${entries.length} species/rules` : 'Full Florida saltwater regulations'}
           {asOf ? ` — snapshot as of ${asOf}` : ''}. Always verify at myfwc.com before keeping a fish.
+        </p>
+      </div>
+
+      <div className="flex items-start gap-2 rounded-xl border border-deep-700 bg-deep-900/50 p-3 text-xs text-sand-200/60">
+        <ShieldAlert size={15} className="shrink-0 mt-0.5 text-sun-400" />
+        <p>
+          Florida <strong>state</strong> regulations only — state waters extend 3 nautical miles offshore on the
+          Atlantic coast and 9 nautical miles on the Gulf coast. Beyond that is federal water, regulated separately
+          by NOAA Fisheries (not yet covered here).
         </p>
       </div>
 
