@@ -165,9 +165,21 @@ export async function POST(req: Request): Promise<Response> {
     // a separate, more general lookup than the curated-10 map above, since
     // it covers all 91 tracked species rather than just 10.
     const sql = getSql();
-    const regMatches = (await sql`
+    let regMatches = (await sql`
       select id, species from regulations where lower(scientific_name) = lower(${topSpecies.name})
     `) as { id: string; species: string }[];
+
+    // Some regulations cover a whole genus rather than one species (e.g.
+    // Florida's "Flounder" rule applies to all Paralichthys species at once,
+    // stored as "Paralichthys spp."), so a specific Fishial match like
+    // "Paralichthys lethostigma" won't exact-match above. Fall back to a
+    // genus-level match in that case.
+    if (regMatches.length === 0) {
+      const genus = topSpecies.name.split(' ')[0];
+      regMatches = (await sql`
+        select id, species from regulations where lower(scientific_name) = lower(${genus + ' spp.'})
+      `) as { id: string; species: string }[];
+    }
 
     const result: IdentifyFishResult = {
       commonName: regMatches[0]?.species ?? null,
