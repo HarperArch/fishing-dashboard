@@ -8,6 +8,7 @@ import { haversineMiles } from '../lib/geo';
 import { useAuthedFetch } from '../lib/useAuthedFetch';
 import { useRegulations, type RegulationEntry } from '../lib/useRegulations';
 import { SpeciesCombobox } from '../components/SpeciesCombobox';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { Species, CatchLogEntry, Spot } from '../types';
 
 // How close live GPS needs to be to one of your saved spots to auto-select
@@ -80,6 +81,7 @@ export function CatchLog() {
   const [identifyError, setIdentifyError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [locationNote, setLocationNote] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<CatchLogEntry | null>(null);
 
   const bests = useMemo(() => personalBests(catchLog), [catchLog]);
 
@@ -445,7 +447,7 @@ export function CatchLog() {
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-display text-base text-sand-200">{resolveSpeciesLabel(c.species, regEntries)}</p>
-                <button onClick={() => removeCatch(c.id)} className="text-sand-200/40 hover:text-sun-400 shrink-0">
+                <button onClick={() => setDeleteTarget(c)} className="text-sand-200/40 hover:text-sun-400 shrink-0">
                   <Trash2 size={15} />
                 </button>
               </div>
@@ -460,6 +462,17 @@ export function CatchLog() {
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title={`Delete this ${deleteTarget ? resolveSpeciesLabel(deleteTarget.species, regEntries) : ''} catch?`}
+        message="This can't be undone."
+        onConfirm={() => {
+          if (deleteTarget) removeCatch(deleteTarget.id);
+          setDeleteTarget(null);
+        }}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

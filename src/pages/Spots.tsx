@@ -4,6 +4,7 @@ import { Trash2, Pencil, Plus } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 import { SpotsMap } from '../components/SpotsMap';
 import { SpotForm } from '../components/SpotForm';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { emptySpotForm, useScrollToMap, type SpotFormValue } from '../lib/spotForm';
 import type { Spot } from '../types';
 
@@ -13,6 +14,7 @@ export function Spots() {
   const [form, setForm] = useState<SpotFormValue>(emptySpotForm());
   const [pickingOnMap, setPickingOnMap] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Spot | null>(null);
   const { mapRef, scrollToMap } = useScrollToMap();
 
   const startEdit = (spot: Spot) => {
@@ -83,7 +85,7 @@ export function Spots() {
         </div>
       )}
 
-      <div className="space-y-2">
+      <div className="space-y-2 pb-20">
         {spots.map((s) => (
           <div
             key={s.id}
@@ -101,7 +103,7 @@ export function Spots() {
                 <button onClick={() => startEdit(s)} className="rounded-lg p-1.5 text-sand-200/50 hover:text-teal-300">
                   <Pencil size={15} />
                 </button>
-                <button onClick={() => removeSpot(s.id)} className="rounded-lg p-1.5 text-sand-200/50 hover:text-sun-400">
+                <button onClick={() => setDeleteTarget(s)} className="rounded-lg p-1.5 text-sand-200/50 hover:text-sun-400">
                   <Trash2 size={15} />
                 </button>
               </div>
@@ -118,6 +120,17 @@ export function Spots() {
       >
         <Plus size={24} />
       </Link>
+
+      <ConfirmDialog
+        open={!!deleteTarget}
+        title={`Delete "${deleteTarget?.name}"?`}
+        message="This can't be undone."
+        onConfirm={() => {
+          if (deleteTarget) removeSpot(deleteTarget.id);
+          setDeleteTarget(null);
+        }}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }
