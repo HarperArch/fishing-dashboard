@@ -35,6 +35,16 @@ body {
   min-height: 100svh;
 }
 
+/* iOS Safari auto-zooms the page when a focused input/select/textarea has a
+   font-size under 16px, and often doesn't zoom back out cleanly afterward.
+   Override just the font-size on our text-sm form fields (higher specificity
+   than the bare .text-sm utility) rather than resizing every form by hand. */
+input.text-sm,
+select.text-sm,
+textarea.text-sm {
+  font-size: 16px;
+}
+
 ::selection {
   background: var(--color-teal-400);
   color: var(--color-deep-950);
