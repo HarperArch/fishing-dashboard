@@ -13,20 +13,12 @@ import { ConditionsGrid } from '../components/ConditionsGrid';
 import { WaterQualityBanner } from '../components/WaterQualityBanner';
 import { SpeciesPicker } from '../components/SpeciesPicker';
 
-const DAY_CARD_STYLE: Record<HourScore['label'], string> = {
-  Excellent: 'border-teal-400/40 bg-teal-400/10',
-  'Very Good': 'border-teal-400/25 bg-teal-400/5',
-  Good: 'border-sun-400/40 bg-sun-400/10',
-  Fair: 'border-sun-500/25 bg-sun-500/5',
-  Poor: 'border-deep-700 bg-deep-900/40',
-};
-
-const DAY_LABEL_COLOR: Record<HourScore['label'], string> = {
-  Excellent: 'text-teal-300',
-  'Very Good': 'text-teal-300/90',
-  Good: 'text-sun-400',
-  Fair: 'text-sun-500/90',
-  Poor: 'text-sand-200/50',
+const DAY_BAR_COLOR: Record<HourScore['label'], string> = {
+  Excellent: 'bg-gradient-to-r from-teal-400 to-teal-300',
+  'Very Good': 'bg-teal-400/70',
+  Good: 'bg-sun-400',
+  Fair: 'bg-sun-500/60',
+  Poor: 'bg-deep-600',
 };
 
 export function Dashboard() {
@@ -91,10 +83,17 @@ export function Dashboard() {
                 {weeklyOutlook.map((d, i) => (
                   <div
                     key={i}
-                    className={`rounded-xl border px-1 py-2 text-center ${DAY_CARD_STYLE[d.label]}`}
+                    className={`rounded-xl border px-1 py-2 text-center ${
+                      d.label === 'Excellent'
+                        ? 'border-teal-300/35 bg-gradient-to-br from-teal-400/15 to-teal-300/5'
+                        : 'border-deep-700 bg-deep-900/40'
+                    }`}
                   >
                     <p className="text-xs text-sand-200/50">{d.date.toLocaleDateString([], { weekday: 'short' }).slice(0, 2)}</p>
-                    <p className={`font-display text-sm ${DAY_LABEL_COLOR[d.label]}`}>{d.score}%</p>
+                    <p className="font-display text-sm text-sand-200 mt-1">{d.score}%</p>
+                    <div className="h-1 rounded-full bg-deep-950/60 mt-1.5 overflow-hidden">
+                      <div className={`h-full rounded-full ${DAY_BAR_COLOR[d.label]}`} style={{ width: `${Math.max(6, d.score)}%` }} />
+                    </div>
                   </div>
                 ))}
               </div>

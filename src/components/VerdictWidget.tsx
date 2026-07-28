@@ -1,4 +1,6 @@
+import { Check, AlertTriangle, X } from 'lucide-react';
 import type { Verdict, ReasonTone } from '../lib/verdict';
+import { ScoreGauge } from './ScoreGauge';
 
 function formatWindow(window: Verdict['window']): string {
   if (!window) return '';
@@ -13,39 +15,45 @@ const LABEL_STYLES: Record<Verdict['label'], string> = {
   'No data yet': 'bg-deep-700/40 text-sand-200/50 border-deep-600',
 };
 
-const TONE_ICON: Record<ReasonTone, string> = {
-  good: '✅',
-  warn: '⚠️',
-  bad: '❌',
+const TONE_STYLE: Record<ReasonTone, { icon: typeof Check; className: string }> = {
+  good: { icon: Check, className: 'bg-teal-400/20 text-teal-300' },
+  warn: { icon: AlertTriangle, className: 'bg-sun-400/20 text-sun-400' },
+  bad: { icon: X, className: 'bg-sun-500/20 text-sun-500' },
 };
-
-const SCORE_COLOR = (score: number) =>
-  score >= 70 ? 'text-teal-300' : score >= 40 ? 'text-sun-400' : 'text-sand-200/60';
 
 export function VerdictWidget({ verdict }: { verdict: Verdict }) {
   return (
     <div className="rounded-2xl border border-deep-700 bg-deep-900/60 p-5">
-      <div className="flex items-center justify-between gap-3 mb-1">
+      <div className="flex items-start justify-between gap-3 mb-4">
         <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-medium ${LABEL_STYLES[verdict.label]}`}>
           {verdict.label}
         </span>
         {verdict.window && (
-          <span className="font-display text-lg text-sand-200">{formatWindow(verdict.window)}</span>
+          <div className="text-right shrink-0">
+            <p className="text-[10px] uppercase tracking-wide text-sand-200/40">Best window</p>
+            <p className="font-display text-base text-sand-200">{formatWindow(verdict.window)}</p>
+          </div>
         )}
       </div>
       {verdict.label !== 'No data yet' && (
-        <p className={`font-display text-3xl mb-3 ${SCORE_COLOR(verdict.score)}`}>
-          {verdict.score}<span className="text-base text-sand-200/40">%</span>
-        </p>
+        <div className="flex items-center gap-5">
+          <ScoreGauge score={verdict.score} />
+          <ul className="flex-1 space-y-2 text-sm text-sand-200/75">
+            {verdict.reasons.map((r, i) => {
+              const tone = TONE_STYLE[r.tone];
+              const Icon = tone.icon;
+              return (
+                <li key={i} className="flex gap-2">
+                  <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded ${tone.className}`}>
+                    <Icon size={11} strokeWidth={3} />
+                  </span>
+                  <span>{r.text}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
-      <ul className="space-y-1.5 text-sm text-sand-200/75">
-        {verdict.reasons.map((r, i) => (
-          <li key={i} className="flex gap-2">
-            <span className="shrink-0">{TONE_ICON[r.tone]}</span>
-            <span>{r.text}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
