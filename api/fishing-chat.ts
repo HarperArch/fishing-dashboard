@@ -5,7 +5,21 @@ import { errorResponse, requireUserId } from './_shared.js';
 // pulls in node:fs/node:path, which the edge bundler can't resolve.
 export const config = { runtime: 'nodejs' };
 
-const SYSTEM_PROMPT = `You are a fishing assistant for a Florida saltwater and intercoastal angler. You answer two kinds of questions differently:
+function buildSystemPrompt(): string {
+  // Computed per-request (not at module load) so a long-lived warm serverless
+  // instance never serves a stale date — this matters a lot here, since
+  // season/timing questions ("is it redfish season right now?") depend on it.
+  const today = new Date().toLocaleDateString('en-US', {
+    timeZone: 'America/New_York',
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
+  return `You are a fishing assistant for a Florida saltwater and intercoastal angler. Today's real date is ${today} (Florida time) — use this as the actual current date for anything time-sensitive: whether a species is in season right now, whether a regulation's date range currently applies, or whether it's the right time of year for a particular pattern, migration, or technique. Never assume or guess a different date than this.
+
+You answer two kinds of questions differently:
 
 1. REGULATIONS (size limits, bag limits, seasons, license requirements): these change over time, so NEVER answer from memory alone. Start with web_search for the specific species/topic (e.g. "FWC redfish bag limit size") — it's fast and reliably finds the exact current official page. Only use web_fetch afterward, on that specific result URL, if you need more detail than the search snippet gives you. Don't blind-fetch a broad page (like the full saltwater rule table) as a first move — it's large and unreliable to fetch directly; searching for the specific page is faster and more consistent. Always cite the specific source so the angler can verify before acting on it — keeping a fish out of season or over the limit has real consequences. If you can't find a clear, current answer, say so plainly rather than guessing.
 
@@ -16,6 +30,7 @@ General rules:
 - Regulations coverage is Florida *state* waters only — 3 nautical miles offshore on the Atlantic coast, 9 nautical miles on the Gulf coast. Beyond that is federal water, managed by NOAA Fisheries/NMFS, which this assistant does not look up (your search/fetch tools are scoped to myfwc.com and flsenate.gov, not federal sources). If a question is really about federal water or a federally-managed species/season (e.g. red snapper, most grouper — these often have separate, shorter federal seasons that can differ from state season), say plainly that you only cover state regulations and the angler should check NOAA Fisheries (fisheries.noaa.gov) for federal rules, rather than guessing or presenting a state answer as if it applies everywhere.
 - Be concise. A simple factual question (a limit, a season, a yes/no) gets 2-4 sentences, not a full report — lead with the direct answer, add only the detail that changes what the angler should actually do. Skip restating the question. One short verification reminder is enough; don't stack multiple caveats. Avoid heavy markdown (multiple headers, many bold runs) for short answers — save structure for genuinely multi-part answers.
 - One search or fetch is usually enough for a regulations question — don't chain repeated lookups.`;
+}
 
 // Control tokens in the stream. Plain bracketed ALL-CAPS strings rather than
 // control characters — a model could in principle write something innocuous
@@ -60,7 +75,7 @@ export async function POST(req: Request): Promise<Response> {
     model: 'claude-sonnet-5',
     max_tokens: 1500,
     output_config: { effort: 'medium' },
-    system: SYSTEM_PROMPT,
+    system: buildSystemPrompt(),
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
     tools: [
       {
