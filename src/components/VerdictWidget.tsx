@@ -36,9 +36,11 @@ export function VerdictWidget({ verdict }: { verdict: Verdict }) {
         )}
       </div>
       {verdict.label !== 'No data yet' && (
-        <div className="flex items-center gap-5">
-          <ScoreGauge score={verdict.score} />
-          <ul className="flex-1 space-y-2 text-sm text-sand-200/75">
+        <div className="space-y-4">
+          <div className="flex justify-center">
+            <ScoreGauge score={verdict.score} />
+          </div>
+          <ul className="space-y-2 text-sm text-sand-200/75">
             {verdict.reasons.map((r, i) => {
               const tone = TONE_STYLE[r.tone];
               const Icon = tone.icon;
