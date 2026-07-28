@@ -53,7 +53,7 @@ export function Help() {
           an hour-by-hour breakdown of the next 24 hours instead of just the one recommended window.
         </p>
         <p>
-          Below that: the Bite Forecast bars (next several hours at a glance), a tide chart, a full conditions
+          Below that: the 7-Day Outlook strip (tap it for the full week view), a tide chart, a full conditions
           grid (wind, pressure, waves, water/air temp, sunrise/sunset, moon phase), a target species picker
           with behavior/bait tips, and shortcuts to real fishing reports and the regulations database.
         </p>
@@ -66,6 +66,13 @@ export function Help() {
           accurate. The weights themselves are a transparent, hand-tuned way to combine well-known fishing
           folklore (solunar theory dates to the 1920s) — not a statistically validated model checked against real
           catch outcomes. Treat it as a solid rule of thumb, not a guarantee.
+        </p>
+        <p>
+          <strong>About the 7-Day Outlook:</strong> same scoring, same data sources, just projected further out.
+          Tide and moon timing are exact for any date — those never lose accuracy. Wind and pressure, though, come
+          from weather forecast models, and forecast skill drops off sharply past a few days out (that's true of
+          every weather app, not something specific to this one). Days 1-2 are marked high confidence, 3-4 medium,
+          and 5-7 low — treat the back half of the week as a rough guide for planning, not a precise call.
         </p>
       </Section>
 

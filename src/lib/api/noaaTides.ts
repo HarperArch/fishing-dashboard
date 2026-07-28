@@ -81,10 +81,10 @@ function fmtDate(d: Date): string {
   return `${y}${m}${day}`;
 }
 
-export async function fetchTidePredictions(stationId: string, forDate: Date): Promise<TideEvent[]> {
+export async function fetchTidePredictions(stationId: string, forDate: Date, days = 7): Promise<TideEvent[]> {
   const begin = fmtDate(forDate);
   const end = new Date(forDate);
-  end.setDate(end.getDate() + 1);
+  end.setDate(end.getDate() + days);
   const endStr = fmtDate(end);
 
   const url = new URL('https://api.tidesandcurrents.noaa.gov/api/prod/datagetter');

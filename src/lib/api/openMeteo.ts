@@ -39,7 +39,7 @@ export async function fetchWeather(lat: number, lon: number): Promise<WeatherDat
   url.searchParams.set('temperature_unit', 'fahrenheit');
   url.searchParams.set('wind_speed_unit', 'mph');
   url.searchParams.set('past_days', '1');
-  url.searchParams.set('forecast_days', '2');
+  url.searchParams.set('forecast_days', '7');
   url.searchParams.set('timezone', 'auto');
 
   const res = await fetch(url.toString());
@@ -74,7 +74,7 @@ export async function fetchMarine(lat: number, lon: number): Promise<MarineData>
     'wave_height,wave_period,swell_wave_height,swell_wave_period,sea_surface_temperature'
   );
   url.searchParams.set('timezone', 'auto');
-  url.searchParams.set('forecast_days', '2');
+  url.searchParams.set('forecast_days', '7');
 
   const res = await fetch(url.toString());
   if (!res.ok) throw new Error(`Open-Meteo marine request failed: ${res.status}`);

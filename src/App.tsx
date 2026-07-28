@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { Dashboard } from './pages/Dashboard';
 import { HourlyDetail } from './pages/HourlyDetail';
+import { WeeklyOutlook } from './pages/WeeklyOutlook';
 import { Spots } from './pages/Spots';
 import { AddSpot } from './pages/AddSpot';
 import { FishingChat } from './pages/FishingChat';
@@ -18,6 +19,7 @@ function App() {
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="hourly" element={<HourlyDetail />} />
+        <Route path="outlook" element={<WeeklyOutlook />} />
         <Route path="spots" element={<Spots />} />
         <Route path="spots/new" element={<AddSpot />} />
         <Route path="chat" element={<FishingChat />} />

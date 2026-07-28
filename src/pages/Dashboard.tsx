@@ -4,20 +4,36 @@ import { ExternalLink, MapPin, ChevronRight, Search } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 import { useConditions } from '../lib/useConditions';
 import { computeVerdict } from '../lib/verdict';
-import { computeBiteTimeline } from '../lib/biteTimeline';
+import { computeWeeklyOutlook } from '../lib/weeklyOutlook';
+import type { HourScore } from '../lib/biteTimeline';
 import { VerdictWidget } from '../components/VerdictWidget';
 import { TideChart } from '../components/TideChart';
 import { CurrentChart } from '../components/CurrentChart';
 import { ConditionsGrid } from '../components/ConditionsGrid';
-import { BiteTimeline } from '../components/BiteTimeline';
 import { WaterQualityBanner } from '../components/WaterQualityBanner';
 import { SpeciesPicker } from '../components/SpeciesPicker';
+
+const DAY_CARD_STYLE: Record<HourScore['label'], string> = {
+  Excellent: 'border-teal-400/40 bg-teal-400/10',
+  'Very Good': 'border-teal-400/25 bg-teal-400/5',
+  Good: 'border-sun-400/40 bg-sun-400/10',
+  Fair: 'border-sun-500/25 bg-sun-500/5',
+  Poor: 'border-deep-700 bg-deep-900/40',
+};
+
+const DAY_LABEL_COLOR: Record<HourScore['label'], string> = {
+  Excellent: 'text-teal-300',
+  'Very Good': 'text-teal-300/90',
+  Good: 'text-sun-400',
+  Fair: 'text-sun-500/90',
+  Poor: 'text-sand-200/50',
+};
 
 export function Dashboard() {
   const { spots, activeSpot, setActiveSpotId, selectedSpecies, setSelectedSpecies } = useAppState();
   const { data, loading, errors } = useConditions(activeSpot?.coords ?? null);
   const verdict = computeVerdict(data);
-  const biteTimeline = useMemo(() => (data ? computeBiteTimeline(data) : []), [data]);
+  const weeklyOutlook = useMemo(() => (data ? computeWeeklyOutlook(data) : []), [data]);
 
   if (!activeSpot) {
     return (
@@ -65,14 +81,27 @@ export function Dashboard() {
           </Link>
 
           <section>
-            <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-1">Bite Forecast</h2>
-            <p className="text-xs text-sand-200/40 mb-0.5">Predicted bite quality for the next several hours, based on tide, solunar timing, pressure, and wind.</p>
+            <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-1">7-Day Outlook</h2>
+            <p className="text-xs text-sand-200/40 mb-0.5">Bite forecast projected across the week — accuracy drops the further out you go.</p>
             <Link to="/help#scoring" className="text-xs text-teal-300/80 underline">
               How is this calculated?
             </Link>
-            <div className="mt-2">
-              <BiteTimeline hours={biteTimeline} />
-            </div>
+            <Link to="/outlook" className="mt-2 block group">
+              <div className="grid grid-cols-7 gap-1.5">
+                {weeklyOutlook.map((d, i) => (
+                  <div
+                    key={i}
+                    className={`rounded-xl border px-1 py-2 text-center ${DAY_CARD_STYLE[d.label]}`}
+                  >
+                    <p className="text-xs text-sand-200/50">{d.date.toLocaleDateString([], { weekday: 'short' }).slice(0, 2)}</p>
+                    <p className={`font-display text-sm ${DAY_LABEL_COLOR[d.label]}`}>{d.score}%</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-1.5 flex items-center gap-1 text-xs text-sand-200/40 group-hover:text-sand-200/60">
+                Tap for the full 7-day outlook <ChevronRight size={12} />
+              </p>
+            </Link>
           </section>
 
           <section>

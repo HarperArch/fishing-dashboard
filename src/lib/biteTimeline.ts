@@ -1,5 +1,6 @@
 import type { ConditionsSnapshot, PressureTrend } from './useConditions';
 import type { TideEvent } from './api/noaaTides';
+import type { Period } from './solunar';
 
 export interface HourScore {
   time: Date;
@@ -57,7 +58,13 @@ function isWithin(time: Date, periods: { start: Date; end: Date }[]): boolean {
  * verdict (solunar, tide movement, pressure trend, wind), evaluated at each
  * hour's forecast instead of only "now". Also returns the raw per-hour
  * stats behind the score, for the hourly detail view. */
-export function computeBiteTimeline(snapshot: ConditionsSnapshot, stepHours = 2, count = 8): HourScore[] {
+export function computeBiteTimeline(
+  snapshot: ConditionsSnapshot,
+  stepHours = 2,
+  count = 8,
+  solunarOverride?: { major: Period[]; minor: Period[] }
+): HourScore[] {
+  const solunar = solunarOverride ?? snapshot.solunar;
   const results: HourScore[] = [];
   const start = new Date();
   start.setMinutes(0, 0, 0);
@@ -67,9 +74,9 @@ export function computeBiteTimeline(snapshot: ConditionsSnapshot, stepHours = 2,
     const time = new Date(start.getTime() + i * stepHours * 60 * 60 * 1000);
     let score = 5;
 
-    const solunarPeriod: HourScore['solunarPeriod'] = isWithin(time, snapshot.solunar.major)
+    const solunarPeriod: HourScore['solunarPeriod'] = isWithin(time, solunar.major)
       ? 'major'
-      : isWithin(time, snapshot.solunar.minor)
+      : isWithin(time, solunar.minor)
         ? 'minor'
         : null;
     if (solunarPeriod === 'major') score += 40;

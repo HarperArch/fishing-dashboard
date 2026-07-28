@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchWeather, fetchMarine, nearestHourIndex, weatherCodeDescriptions, type WeatherData, type MarineData } from './api/openMeteo';
 import { findNearestTideStation, fetchTidePredictions, type TideEvent, type TideStation } from './api/noaaTides';
 import { findNearestCurrentStation, fetchCurrentPredictions, type CurrentEvent, type CurrentStation } from './api/noaaCurrents';
-import { getSolunarTimes, getMoonPhase, type SolunarResult, type MoonPhaseInfo } from './solunar';
+import { getSolunarTimes, getMoonPhase, type SolunarResult, type MoonPhaseInfo, type Period } from './solunar';
 import type { Coordinates } from '../types';
 
 export type PressureTrend = 'rising' | 'falling' | 'steady';
@@ -31,6 +31,11 @@ export interface ConditionsSnapshot {
   currentStation: CurrentStation | null;
   currentStationDistanceMiles: number | null;
   solunar: SolunarResult;
+  /** Same solunar periods as `solunar`, but spanning the next 7 days instead
+   * of just today — kept separate so `computeVerdict` (which scans all of
+   * `solunar` with no date filtering) doesn't start considering future days'
+   * windows as part of "today's" verdict. Only the weekly outlook uses this. */
+  solunarWeek: { major: Period[]; minor: Period[] };
   moon: MoonPhaseInfo;
   /** Hourly forecast for today, used to score bite windows across the day rather than just "now". */
   hourly: {
@@ -143,6 +148,15 @@ export function useConditions(coords: Coordinates | null): UseConditionsResult {
         recentRainfallMm += weather.hourly.precipitationMm[i] ?? 0;
       }
 
+      const solunarWeek: ConditionsSnapshot['solunarWeek'] = { major: [], minor: [] };
+      for (let d = 0; d < 7; d++) {
+        const day = new Date(now);
+        day.setDate(day.getDate() + d);
+        const s = getSolunarTimes(day, coords.lat, coords.lon);
+        solunarWeek.major.push(...s.major);
+        solunarWeek.minor.push(...s.minor);
+      }
+
       const snapshot: ConditionsSnapshot = {
         now: {
           airTempF: weather.hourly.temperature2m[idx],
@@ -167,6 +181,7 @@ export function useConditions(coords: Coordinates | null): UseConditionsResult {
         currentStation,
         currentStationDistanceMiles,
         solunar: getSolunarTimes(now, coords.lat, coords.lon),
+        solunarWeek,
         moon: getMoonPhase(now),
         hourly: {
           time: weather.hourly.time.map((t) => new Date(t)),
