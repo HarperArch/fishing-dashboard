@@ -66,8 +66,13 @@ export function Dashboard() {
 
           <section>
             <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-1">Bite Forecast</h2>
-            <p className="text-xs text-sand-200/40 mb-2">Predicted bite quality for the next several hours, based on tide, solunar timing, pressure, and wind.</p>
-            <BiteTimeline hours={biteTimeline} />
+            <p className="text-xs text-sand-200/40 mb-0.5">Predicted bite quality for the next several hours, based on tide, solunar timing, pressure, and wind.</p>
+            <Link to="/help#scoring" className="text-xs text-teal-300/80 underline">
+              How is this calculated?
+            </Link>
+            <div className="mt-2">
+              <BiteTimeline hours={biteTimeline} />
+            </div>
           </section>
 
           <section>

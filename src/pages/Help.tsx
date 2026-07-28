@@ -1,17 +1,20 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronLeft, Waves, MapPin, MessageCircle, BookMarked, Backpack, Scale, ExternalLink, WifiOff } from 'lucide-react';
 
 function Section({
+  id,
   icon,
   title,
   children,
 }: {
+  id?: string;
   icon: React.ReactNode;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-deep-700 bg-deep-900/50 p-4 space-y-2">
+    <section id={id} className="rounded-xl border border-deep-700 bg-deep-900/50 p-4 space-y-2 scroll-mt-20">
       <h2 className="flex items-center gap-2 font-display text-base text-sand-200">
         {icon}
         {title}
@@ -22,6 +25,15 @@ function Section({
 }
 
 export function Help() {
+  const { hash } = useLocation();
+
+  // Plain BrowserRouter doesn't auto-scroll to hash targets on SPA
+  // navigation (only real browser navigation does that) — do it by hand.
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [hash]);
+
   return (
     <div className="space-y-4">
       <Link to="/" className="flex items-center gap-1 text-sm text-sand-200/60 hover:text-sand-200">
@@ -33,7 +45,7 @@ export function Help() {
         <p className="text-xs text-sand-200/50 mt-0.5">What each tab does and how to use it.</p>
       </div>
 
-      <Section icon={<Waves size={16} className="text-teal-400" />} title="Dashboard">
+      <Section id="scoring" icon={<Waves size={16} className="text-teal-400" />} title="Dashboard">
         <p>
           The score card shows today's best fishing window — a 0-100% score and a label (Strong/Good/Slow),
           based on solunar timing (moon overhead/underfoot, moonrise/moonset), whether the tide is actively
@@ -44,6 +56,16 @@ export function Help() {
           Below that: the Bite Forecast bars (next several hours at a glance), a tide chart, a full conditions
           grid (wind, pressure, waves, water/air temp, sunrise/sunset, moon phase), a target species picker
           with behavior/bait tips, and shortcuts to real fishing reports and the regulations database.
+        </p>
+        <p>
+          <strong>How the score is calculated:</strong> it combines real data — actual moon position from an
+          astronomical calculation (not a lookup table), live NOAA tide predictions, and live weather — with a
+          set of point weights based on traditional angling wisdom: solunar periods (moon overhead/underfoot,
+          moonrise/moonset), moving tide, falling pressure, and calm wind all add to the score; rough wind, rising
+          pressure, heavy rain, and extreme water temps subtract from it. The underlying moon/tide/weather data is
+          accurate. The weights themselves are a transparent, hand-tuned way to combine well-known fishing
+          folklore (solunar theory dates to the 1920s) — not a statistically validated model checked against real
+          catch outcomes. Treat it as a solid rule of thumb, not a guarantee.
         </p>
       </Section>
 
