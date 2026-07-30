@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 import { useConditions } from '../lib/useConditions';
 import { computeWeeklyOutlook, type DayOutlook } from '../lib/weeklyOutlook';
@@ -28,6 +28,13 @@ function fmtDay(d: Date): string {
 
 function fmtTime(d: Date): string {
   return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function toDateParam(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 export function WeeklyOutlook() {
@@ -58,9 +65,10 @@ export function WeeklyOutlook() {
 
       <div className="space-y-2">
         {days.map((d, i) => (
-          <div
+          <Link
             key={i}
-            className={`rounded-xl border p-3 transition-opacity ${CONFIDENCE_OPACITY[d.confidence]} ${
+            to={`/hourly?date=${toDateParam(d.date)}`}
+            className={`block rounded-xl border p-3 transition-opacity hover:border-deep-600 ${CONFIDENCE_OPACITY[d.confidence]} ${
               d.label === 'Excellent'
                 ? 'border-teal-300/35 bg-gradient-to-br from-teal-400/15 to-teal-300/5'
                 : 'border-deep-700 bg-deep-900/40'
@@ -79,8 +87,9 @@ export function WeeklyOutlook() {
                 <div className={`h-full rounded-full ${BAR_COLOR[d.label]}`} style={{ width: `${Math.max(6, d.score)}%` }} />
               </div>
               <span className="w-16 shrink-0 text-right text-xs text-sand-200/50">{fmtTime(d.peakTime)}</span>
+              <ChevronRight size={14} className="shrink-0 text-sand-200/30" />
             </div>
-          </div>
+          </Link>
         ))}
       </div>
     </div>

@@ -62,13 +62,19 @@ export function computeBiteTimeline(
   snapshot: ConditionsSnapshot,
   stepHours = 2,
   count = 8,
-  solunarOverride?: { major: Period[]; minor: Period[] }
+  solunarOverride?: { major: Period[]; minor: Period[] },
+  startOverride?: Date
 ): HourScore[] {
   const solunar = solunarOverride ?? snapshot.solunar;
   const results: HourScore[] = [];
-  const start = new Date();
-  start.setMinutes(0, 0, 0);
-  start.setHours(start.getHours() + 1);
+  let start: Date;
+  if (startOverride) {
+    start = startOverride;
+  } else {
+    start = new Date();
+    start.setMinutes(0, 0, 0);
+    start.setHours(start.getHours() + 1);
+  }
 
   for (let i = 0; i < count; i++) {
     const time = new Date(start.getTime() + i * stepHours * 60 * 60 * 1000);

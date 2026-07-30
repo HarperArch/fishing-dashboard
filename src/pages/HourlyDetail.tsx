@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, Wind, Gauge, Thermometer, Waves as WavesIcon, Moon } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 import { useConditions } from '../lib/useConditions';
@@ -30,18 +30,35 @@ function fmtTime(d: Date): string {
 export function HourlyDetail() {
   const { activeSpot } = useAppState();
   const { data, loading } = useConditions(activeSpot?.coords ?? null);
-  const hours = useMemo(() => (data ? computeBiteTimeline(data, 1, 24) : []), [data]);
+  const [searchParams] = useSearchParams();
+
+  // Arriving from a specific day on the 7-Day Outlook passes ?date=YYYY-MM-DD
+  // — parsed with an explicit local time-of-day (not toISOString/UTC) so the
+  // day doesn't shift by a timezone offset. Without it, defaults to "next 24
+  // hours from now" (the Verdict card's link), matching the original behavior.
+  const dateParam = searchParams.get('date');
+  const dayStart = dateParam ? new Date(`${dateParam}T00:00:00`) : undefined;
+
+  const hours = useMemo(() => {
+    const start = dateParam ? new Date(`${dateParam}T00:00:00`) : undefined;
+    return data ? computeBiteTimeline(data, 1, 24, data.solunarWeek, start) : [];
+  }, [data, dateParam]);
+
+  const dayLabel = dayStart
+    ? dayStart.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' })
+    : null;
 
   return (
     <div className="space-y-4">
-      <Link to="/" className="flex items-center gap-1 text-sm text-sand-200/60 hover:text-sand-200">
-        <ChevronLeft size={16} /> Back to Dashboard
+      <Link to={dayStart ? '/outlook' : '/'} className="flex items-center gap-1 text-sm text-sand-200/60 hover:text-sand-200">
+        <ChevronLeft size={16} /> {dayStart ? 'Back to 7-Day Outlook' : 'Back to Dashboard'}
       </Link>
 
       <div>
-        <h1 className="font-display text-lg text-sand-200">Hour-by-Hour</h1>
+        <h1 className="font-display text-lg text-sand-200">{dayLabel ?? 'Hour-by-Hour'}</h1>
         <p className="text-xs text-sand-200/50 mt-0.5">
-          Next 24 hours at {activeSpot?.name ?? 'your spot'} — same signals as the daily score, broken out hour by hour.
+          {dayStart ? 'Hour-by-hour' : 'Next 24 hours'} at {activeSpot?.name ?? 'your spot'} — same signals as the
+          daily score, broken out hour by hour.
         </p>
       </div>
 
