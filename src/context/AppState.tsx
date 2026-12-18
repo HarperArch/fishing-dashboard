@@ -151,7 +151,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const removeCatch: AppStateValue['removeCatch'] = useCallback(
     async (id) => {
-      await authedFetch(`/api/catches?id=${id}`, { method: 'DELETE' });
+      const res = await authedFetch(`/api/catches?id=${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
       setCatchLog((prev) => prev.filter((c) => c.id !== id));
     },
     [authedFetch]

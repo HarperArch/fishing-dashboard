@@ -24,8 +24,8 @@ export default defineConfig({
         name: 'Reel-ality Check',
         short_name: 'Fishing',
         description: 'Daily saltwater & intercoastal fishing conditions, spots, regs, and catch log for Florida.',
-        theme_color: '#0b3d4c',
-        background_color: '#062028',
+        theme_color: '#041418',
+        background_color: '#041418',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -43,7 +43,7 @@ export default defineConfig({
         // effect until the user fully quits and reopens the app.
         skipWaiting: true,
         clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2,webp}'],
         // Live conditions/tide/reg data must stay live — never serve stale API
         // responses from cache while offline-first caches the app shell.
         runtimeCaching: [

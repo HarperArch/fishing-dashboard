@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 import { SpotsMap } from '../components/SpotsMap';
 import { SpotForm } from '../components/SpotForm';
+import { Card, PageHeader } from '../components/ui';
 import { emptySpotForm, useScrollToMap } from '../lib/spotForm';
 
 export function AddSpot() {
@@ -33,13 +33,7 @@ export function AddSpot() {
 
   return (
     <div className="space-y-4">
-      <button
-        onClick={() => navigate('/spots')}
-        className="flex items-center gap-1 text-sm text-sand-200/60 hover:text-sand-200"
-      >
-        <ChevronLeft size={16} /> Back to Spots
-      </button>
-      <h1 className="font-display text-lg text-sand-200">Add a Spot</h1>
+      <PageHeader lead="Add a" title="New Spot" backTo="/spots" />
 
       <div ref={mapRef}>
         <SpotsMap
@@ -55,18 +49,20 @@ export function AddSpot() {
         />
       </div>
 
-      <SpotForm
-        value={form}
-        onChange={setForm}
-        pickingOnMap={pickingOnMap}
-        onStartPicking={() => {
-          setPickingOnMap(true);
-          scrollToMap();
-        }}
-        onSave={save}
-        onCancel={() => navigate('/spots')}
-        saving={saving}
-      />
+      <Card>
+        <SpotForm
+          value={form}
+          onChange={setForm}
+          pickingOnMap={pickingOnMap}
+          onStartPicking={() => {
+            setPickingOnMap(true);
+            scrollToMap();
+          }}
+          onSave={save}
+          onCancel={() => navigate('/spots')}
+          saving={saving}
+        />
+      </Card>
     </div>
   );
 }

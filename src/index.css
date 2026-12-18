@@ -1,20 +1,26 @@
 @import "tailwindcss";
+@import "@fontsource-variable/manrope";
 
 @theme {
   --color-deep-950: #041418;
   --color-deep-900: #062028;
-  --color-deep-800: #0b3d4c;
-  --color-deep-700: #0e4f5f;
-  --color-deep-600: #14647a;
   --color-teal-400: #2fb6a8;
-  --color-teal-300: #7fe7c4;
-  --color-sand-300: #f4e3c1;
-  --color-sand-200: #f8ecd6;
-  --color-sun-400: #ffb84d;
-  --color-sun-500: #ff7a3d;
-  --color-tide-rising: #4fd68c;
-  --color-tide-falling: #ff8a65;
-  --font-display: "Georgia", "Iowan Old Style", serif;
+
+  /* Surfaces and text. Use these two text shades instead of opacity steps so
+     labels stay readable in sunlight. */
+  --color-surface: #0d2a33;
+  --color-surface-2: #17404c;
+  --color-ink: #f3f7f6;
+  --color-ink-muted: #a9c0c4;
+
+  /* One meaning each: accent = action/selected, mint = good bite,
+     coral = warning. */
+  --color-accent: #ffa033;
+  --color-mint: #7fe7c4;
+  --color-coral: #ff8f7a;
+
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1.5rem;
 }
 
 html {
@@ -22,9 +28,9 @@ html {
 }
 
 body {
-  @apply bg-deep-950 text-sand-200 antialiased m-0;
+  @apply bg-deep-950 text-ink antialiased m-0;
   background-image:
-    radial-gradient(ellipse at top, rgba(47, 182, 168, 0.08), transparent 60%),
+    radial-gradient(ellipse at top, rgba(47, 182, 168, 0.1), transparent 60%),
     linear-gradient(180deg, #041418 0%, #062028 100%);
   min-height: 100vh;
   font-synthesis: none;
@@ -45,13 +51,63 @@ textarea.text-sm {
   font-size: 16px;
 }
 
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* 16px text stops iOS Safari zooming in when a field is focused. */
+  .field {
+    @apply min-h-11 w-full rounded-2xl bg-surface-2 px-4 py-2 text-base text-ink placeholder:text-ink-muted;
+  }
+}
+
+/* Dark map: flips the light OpenStreetMap tiles without touching pins. */
+.leaflet-container {
+  background: var(--color-surface);
+  font-family: var(--font-sans);
+}
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.85) saturate(0.6);
+}
+.leaflet-touch .leaflet-bar,
+.leaflet-bar {
+  border: 0;
+}
+.leaflet-touch .leaflet-bar a,
+.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  background: var(--color-deep-950);
+  border-color: var(--color-surface-2);
+  color: var(--color-ink);
+}
+.leaflet-bar a:hover,
+.leaflet-bar a.leaflet-disabled {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+.leaflet-container .leaflet-control-attribution {
+  background: rgb(4 20 24 / 0.8);
+  color: var(--color-ink-muted);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-ink);
+}
+
 ::selection {
   background: var(--color-teal-400);
   color: var(--color-deep-950);
-}
-
-.font-display {
-  font-family: var(--font-display);
 }
 
 ::-webkit-scrollbar {
@@ -61,6 +117,6 @@ textarea.text-sm {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-deep-700);
+  background: var(--color-surface-2);
   border-radius: 999px;
 }

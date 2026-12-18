@@ -3,7 +3,7 @@ import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { fetchActiveAlerts, isMarineRelevant, type WeatherAlert } from '../lib/api/nwsAlerts';
 import type { Coordinates } from '../types';
 
-export function WaterQualityBanner({ coords }: { coords: Coordinates | null }) {
+export function WeatherAlerts({ coords }: { coords: Coordinates | null }) {
   const [alerts, setAlerts] = useState<WeatherAlert[]>([]);
 
   useEffect(() => {
@@ -21,6 +21,8 @@ export function WaterQualityBanner({ coords }: { coords: Coordinates | null }) {
     };
   }, [coords?.lat, coords?.lon]);
 
+  if (alerts.length === 0) return null;
+
   return (
     <div className="space-y-2">
       {alerts.map((a) => (
@@ -29,23 +31,27 @@ export function WaterQualityBanner({ coords }: { coords: Coordinates | null }) {
           href={a.url}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-2 rounded-xl border border-sun-500/50 bg-sun-500/10 px-4 py-3 text-sm text-sun-400"
+          className="flex items-center gap-3 rounded-2xl bg-coral px-4 py-3 text-sm font-semibold text-deep-950"
         >
           <AlertTriangle size={18} className="shrink-0" />
           <span className="flex-1">{a.headline}</span>
           <ExternalLink size={14} className="shrink-0" />
         </a>
       ))}
-
-      <a
-        href="https://myfwc.com/research/redtide/statewide/"
-        target="_blank"
-        rel="noreferrer"
-        className="flex items-center gap-2 rounded-xl border border-deep-700 bg-deep-900/60 px-4 py-3 text-sm text-sand-200/75 hover:border-deep-600"
-      >
-        <span className="flex-1">Check current red tide / algal bloom status (FWC)</span>
-        <ExternalLink size={14} className="shrink-0 text-teal-400" />
-      </a>
     </div>
+  );
+}
+
+export function RedTideLink() {
+  return (
+    <a
+      href="https://myfwc.com/research/redtide/statewide/"
+      target="_blank"
+      rel="noreferrer"
+      className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-3 text-sm text-ink"
+    >
+      <span className="flex-1">Check red tide and algal bloom status (FWC)</span>
+      <ExternalLink size={16} className="shrink-0 text-accent" />
+    </a>
   );
 }

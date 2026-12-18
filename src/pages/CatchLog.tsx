@@ -1,13 +1,16 @@
 import { useState, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2, Trophy, Camera, Images, Pencil, Sparkles, Loader2, MapPin } from 'lucide-react';
+import { Trash2, Trophy, Camera, Images, Pencil, Sparkles, Loader2, MapPin, Fish } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 import { getSpeciesInfo } from '../lib/speciesData';
 import { getOfflineReg, OFFLINE_REGS_AS_OF } from '../lib/offlineRegs';
 import { haversineMiles } from '../lib/geo';
+import { preparePhoto } from '../lib/photo';
 import { useAuthedFetch } from '../lib/useAuthedFetch';
 import { useRegulations, type RegulationEntry } from '../lib/useRegulations';
 import { SpeciesCombobox } from '../components/SpeciesCombobox';
+import { RegSpecs } from '../components/RegSpecs';
+import { Button, Card, Field, IconButton, Notice, PageHeader } from '../components/ui';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { Species, CatchLogEntry, Spot } from '../types';
 
@@ -33,6 +36,10 @@ function fmtDate(iso: string): string {
 // to the full regs list), falling back to the raw stored value.
 function resolveSpeciesLabel(species: string, regEntries: RegulationEntry[]): string {
   return regEntries.find((e) => e.id === species)?.species ?? getSpeciesInfo(species as Species)?.commonName ?? species;
+}
+
+function fmtSize(c: CatchLogEntry): string {
+  return [c.sizeInches && `${c.sizeInches}"`, c.weightLbs && `${c.weightLbs} lb`].filter(Boolean).join(' · ');
 }
 
 function personalBests(log: CatchLogEntry[]): Record<string, CatchLogEntry> {
@@ -82,6 +89,7 @@ export function CatchLog() {
   const [saving, setSaving] = useState(false);
   const [locationNote, setLocationNote] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CatchLogEntry | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   const bests = useMemo(() => personalBests(catchLog), [catchLog]);
 
@@ -110,10 +118,12 @@ export function CatchLog() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ imageDataUrl: target }),
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? 'Request failed');
+      if (res.status === 429) {
+        const data = await res.json();
+        setIdentifyError(`${data.error} You can still pick the species yourself.`);
+        return;
       }
+      if (!res.ok) throw new Error('Request failed');
       const result: IdentifyResult = await res.json();
       setIdentifyResult(result);
       if (result.regsId) {
@@ -126,14 +136,16 @@ export function CatchLog() {
     }
   };
 
-  const onPhoto = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result as string;
-      setForm((f) => ({ ...f, photoDataUrl: dataUrl }));
-      identifyFish(dataUrl);
-    };
-    reader.readAsDataURL(file);
+  const onPhoto = async (file: File) => {
+    let dataUrl: string;
+    try {
+      dataUrl = await preparePhoto(file);
+    } catch {
+      setIdentifyError("Couldn't open that photo. Try a different one.");
+      return;
+    }
+    setForm((f) => ({ ...f, photoDataUrl: dataUrl }));
+    identifyFish(dataUrl);
   };
 
   const closeForm = () => {
@@ -217,21 +229,8 @@ export function CatchLog() {
 
   return (
     <div className="space-y-5">
-      {bestList.length > 0 && (
-        <section>
-          <h2 className="text-sm uppercase tracking-wide text-sand-200/50 mb-2 flex items-center gap-1.5">
-            <Trophy size={14} className="text-sun-400" /> Personal Bests
-          </h2>
-          <div className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4">
-            {bestList.map((b) => (
-              <div key={b.species} className="shrink-0 rounded-xl border border-deep-700 bg-deep-900/50 px-3 py-2 min-w-[130px]">
-                <p className="text-xs text-sand-200/50">{resolveSpeciesLabel(b.species, regEntries)}</p>
-                <p className="font-display text-lg text-sand-200">{b.sizeInches ? `${b.sizeInches}"` : b.weightLbs ? `${b.weightLbs} lb` : '—'}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <PageHeader lead="Your" title="Catch Log" />
+      {deleteFailed && <Notice tone="warn">Couldn't delete that catch. Check your connection and try again.</Notice>}
 
       <input
         ref={fileInputRef}
@@ -250,225 +249,260 @@ export function CatchLog() {
       />
 
       {mode === 'closed' && (
-        <div className="space-y-2">
-          <div className="flex gap-2">
-            <button
-              onClick={startPhotoEntry}
-              className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-deep-600 py-4 text-sm text-teal-300 hover:border-teal-400"
-            >
-              <Camera size={18} /> Take a Photo
-            </button>
-            <button
-              onClick={startLibraryEntry}
-              className="flex flex-1 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-deep-600 py-4 text-sm text-teal-300 hover:border-teal-400"
-            >
-              <Images size={18} /> Choose from Library
-            </button>
-          </div>
+        <div className="grid grid-cols-2 gap-2">
           <button
-            onClick={startManualEntry}
-            className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-deep-600 py-3 text-sm text-sand-200/70 hover:border-deep-400"
+            type="button"
+            onClick={startPhotoEntry}
+            className="col-span-2 flex items-center gap-4 rounded-card bg-accent p-4 text-left text-deep-950"
           >
-            <Pencil size={16} /> Enter Manually
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-deep-950 text-accent">
+              <Camera size={22} />
+            </span>
+            <span>
+              <span className="block text-lg font-bold">Take a Photo</span>
+              <span className="block text-sm">We'll try to identify the fish</span>
+            </span>
           </button>
+          <Button variant="secondary" onClick={startLibraryEntry} className="px-3">
+            <Images size={18} /> From library
+          </Button>
+          <Button variant="secondary" onClick={startManualEntry} className="px-3">
+            <Pencil size={16} /> Enter manually
+          </Button>
         </div>
       )}
 
       {mode !== 'closed' && (
-        <div className="rounded-xl border border-deep-700 bg-deep-900/60 p-4 space-y-3">
+        <Card className="space-y-4">
+          <h2 className="text-lg font-semibold text-ink">New catch</h2>
+
           {mode === 'photo' && (
-            <div className="space-y-2">
-              {form.photoDataUrl ? (
-                <div className="flex items-start gap-3">
-                  <div className="relative w-fit shrink-0">
-                    <img src={form.photoDataUrl} alt="Catch" className="h-28 w-28 rounded-lg object-cover" />
-                    <div className="absolute -right-2 -top-2 flex gap-1">
-                      <button
-                        onClick={() => fileInputRef.current?.click()}
-                        title="Retake photo"
-                        className="rounded-full bg-deep-950 border border-deep-700 p-1"
-                      >
-                        <Camera size={12} />
-                      </button>
-                      <button
-                        onClick={() => libraryInputRef.current?.click()}
-                        title="Choose from library"
-                        className="rounded-full bg-deep-950 border border-deep-700 p-1"
-                      >
-                        <Images size={12} />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex-1 space-y-1.5 pt-1">
-                    {identifying && (
-                      <p className="flex items-center gap-1.5 text-xs text-sand-200/50">
-                        <Loader2 size={13} className="animate-spin" /> Identifying…
-                      </p>
-                    )}
-                    {identifyError && (
-                      <div className="space-y-1">
-                        <p className="text-xs text-sun-400">{identifyError}</p>
-                        <button onClick={() => identifyFish()} className="text-xs text-teal-300 underline">
-                          Try again
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-1.5 text-xs text-sand-200/50"
-                  >
-                    <Camera size={14} /> Take a photo
-                  </button>
-                  <button
-                    onClick={() => libraryInputRef.current?.click()}
-                    className="flex items-center gap-1.5 text-xs text-sand-200/50"
-                  >
-                    <Images size={14} /> Choose from library
-                  </button>
+            <div className="space-y-3">
+              {form.photoDataUrl && (
+                <img src={form.photoDataUrl} alt="Your catch" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+              )}
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="secondary" onClick={() => fileInputRef.current?.click()} className="px-3">
+                  <Camera size={18} /> {form.photoDataUrl ? 'Retake' : 'Take photo'}
+                </Button>
+                <Button variant="secondary" onClick={() => libraryInputRef.current?.click()} className="px-3">
+                  <Images size={18} /> Library
+                </Button>
+              </div>
+
+              {identifying && (
+                <p className="flex items-center gap-2 text-sm text-ink-muted">
+                  <Loader2 size={16} className="animate-spin" /> Identifying…
+                </p>
+              )}
+              {identifyError && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm text-coral">{identifyError}</p>
+                  {form.photoDataUrl && (
+                    <Button variant="secondary" onClick={() => identifyFish()}>
+                      Try again
+                    </Button>
+                  )}
                 </div>
               )}
 
               {identifyResult && (
-                <div className="rounded-xl border border-deep-700 bg-deep-900/40 p-3 space-y-2">
-                  <p className="flex items-center gap-1.5 font-display text-sm text-sand-200">
-                    <Sparkles size={13} className="text-teal-300 shrink-0" />
-                    {identifyResult.commonName ? `Looks like a ${identifiedName}` : `Looks like: ${identifiedName} (scientific name)`}
-                  </p>
-                  {identifyResult.commonName && (
-                    <p className="text-xs italic text-sand-200/50">{identifyResult.scientificName}</p>
-                  )}
+                <div className="space-y-3 rounded-2xl bg-deep-950/50 p-4">
+                  <div>
+                    <p className="flex items-center gap-2 text-base font-semibold text-ink">
+                      <Sparkles size={16} className="shrink-0 text-mint" />
+                      {identifyResult.commonName ? `Looks like a ${identifiedName}` : `Looks like: ${identifiedName} (scientific name)`}
+                    </p>
+                    {identifyResult.commonName && (
+                      <p className="text-sm italic text-ink-muted">{identifyResult.scientificName}</p>
+                    )}
+                  </div>
                   {identifyResult.confidence === 'low' && (
-                    <p className="text-xs text-sun-400">Not fully sure — double-check the species dropdown.</p>
+                    <p className="text-sm text-coral">Not fully sure — double-check the species below.</p>
                   )}
                   {!matchedInfo && (
-                    <p className="text-xs text-sand-200/50">Not one of the species this app tracks in detail.</p>
+                    <p className="text-sm text-ink-muted">Not one of the species this app tracks in detail.</p>
                   )}
                   {matchedReg && (
-                    <div className="text-xs text-sand-200/70 space-y-1 pt-1 border-t border-deep-700/60">
-                      <p><span className="text-sand-200/50">Bag limit: </span>{matchedReg.bagLimit}</p>
-                      <p><span className="text-sand-200/50">Size limit: </span>{matchedReg.sizeLimit}</p>
-                      <p><span className="text-sand-200/50">Season: </span>{matchedReg.season}</p>
-                      <p className="text-sand-200/40">Offline snapshot as of {OFFLINE_REGS_AS_OF} — confirm before keeping a fish.</p>
-                    </div>
+                    <>
+                      <RegSpecs bagLimit={matchedReg.bagLimit} sizeLimit={matchedReg.sizeLimit} season={matchedReg.season} />
+                      <p className="text-xs text-ink-muted">
+                        Offline snapshot as of {OFFLINE_REGS_AS_OF} — confirm before keeping a fish.
+                      </p>
+                    </>
                   )}
                   <Link
                     to={`/chat?q=${encodeURIComponent(`What are the current Florida regulations for ${identifiedName}?`)}`}
-                    className="block text-xs text-teal-300 underline"
+                    className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline"
                   >
-                    Confirm current regs in Chat →
+                    Confirm current regs in Chat
                   </Link>
-                  <p className="text-xs text-sand-200/40 italic">{identifyResult.notes}</p>
+                  <p className="text-xs italic text-ink-muted">{identifyResult.notes}</p>
                 </div>
               )}
             </div>
           )}
 
-          <SpeciesCombobox
-            selectedId={form.species || null}
-            onSelect={(id) => setForm((f) => ({ ...f, species: id ?? '' }))}
-            placeholder="Search species…"
-          />
-          <div className="flex gap-2">
-            <input
-              value={form.sizeInches}
-              onChange={(e) => setForm((f) => ({ ...f, sizeInches: e.target.value }))}
-              placeholder="Size (in)"
-              inputMode="decimal"
-              className="w-1/2 rounded-lg border border-deep-700 bg-deep-950 px-3 py-2 text-sm text-sand-200 placeholder:text-sand-200/30"
-            />
-            <input
-              value={form.weightLbs}
-              onChange={(e) => setForm((f) => ({ ...f, weightLbs: e.target.value }))}
-              placeholder="Weight (lb)"
-              inputMode="decimal"
-              className="w-1/2 rounded-lg border border-deep-700 bg-deep-950 px-3 py-2 text-sm text-sand-200 placeholder:text-sand-200/30"
+          <div>
+            <p className="mb-1.5 text-xs text-ink-muted">Species (required)</p>
+            <SpeciesCombobox
+              selectedId={form.species || null}
+              onSelect={(id) => setForm((f) => ({ ...f, species: id ?? '' }))}
+              placeholder="Search species…"
             />
           </div>
           <div className="flex gap-2">
-            <select
-              value={form.spotId}
-              onChange={(e) => {
-                setLocationNote(null);
-                setForm((f) => ({ ...f, spotId: e.target.value }));
-              }}
-              className="w-1/2 rounded-lg border border-deep-700 bg-deep-950 px-3 py-2 text-sm text-sand-200"
-            >
-              <option value="">No spot</option>
-              {spots.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
-            <input
-              type="date"
-              value={form.date}
-              onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
-              className="w-1/2 rounded-lg border border-deep-700 bg-deep-950 px-3 py-2 text-sm text-sand-200"
-            />
+            <Field label="Length (in)">
+              <input
+                value={form.sizeInches}
+                onChange={(e) => setForm((f) => ({ ...f, sizeInches: e.target.value }))}
+                inputMode="decimal"
+                className="field"
+              />
+            </Field>
+            <Field label="Weight (lb)">
+              <input
+                value={form.weightLbs}
+                onChange={(e) => setForm((f) => ({ ...f, weightLbs: e.target.value }))}
+                inputMode="decimal"
+                className="field"
+              />
+            </Field>
+          </div>
+          <div className="flex gap-2">
+            <Field label="Spot">
+              <select
+                value={form.spotId}
+                onChange={(e) => {
+                  setLocationNote(null);
+                  setForm((f) => ({ ...f, spotId: e.target.value }));
+                }}
+                className="field"
+              >
+                <option value="">No spot</option>
+                {spots.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Date">
+              <input
+                type="date"
+                value={form.date}
+                onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+                className="field"
+              />
+            </Field>
           </div>
           {locationNote && (
-            <p className="flex items-center gap-1.5 text-xs text-teal-300/80">
-              <MapPin size={12} className="shrink-0" /> {locationNote}
+            <p className="flex items-center gap-2 text-sm text-ink-muted">
+              <MapPin size={16} className="shrink-0" /> {locationNote}
             </p>
           )}
-          <textarea
-            value={form.notes}
-            onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-            placeholder="Notes"
-            rows={2}
-            className="w-full rounded-lg border border-deep-700 bg-deep-950 px-3 py-2 text-sm text-sand-200 placeholder:text-sand-200/30"
-          />
+          <Field label="Notes">
+            <textarea
+              value={form.notes}
+              onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+              rows={2}
+              className="field"
+            />
+          </Field>
 
           <div className="flex gap-2">
-            <button
-              onClick={save}
-              disabled={saving || !form.species}
-              className="flex-1 rounded-lg bg-teal-400 py-2 text-sm font-medium text-deep-950 disabled:opacity-50"
-            >
+            <Button onClick={save} disabled={saving || !form.species} className="flex-1">
               {saving ? 'Saving…' : 'Save catch'}
-            </button>
-            <button onClick={closeForm} disabled={saving} className="rounded-lg border border-deep-700 px-4 py-2 text-sm text-sand-200/70 disabled:opacity-50">
+            </Button>
+            <Button variant="secondary" onClick={closeForm} disabled={saving}>
               Cancel
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       )}
 
-      <div className="space-y-2">
-        {catchLog.length === 0 && mode === 'closed' && (
-          <p className="text-center text-sm text-sand-200/40 py-6">No catches logged yet.</p>
-        )}
-        {catchLog.map((c) => (
-          <div key={c.id} className="rounded-xl border border-deep-700 bg-deep-900/40 p-4 flex gap-3">
-            {c.photoUrl && <img src={c.photoUrl} alt="" className="h-16 w-16 rounded-lg object-cover shrink-0" />}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start justify-between gap-2">
-                <p className="font-display text-base text-sand-200">{resolveSpeciesLabel(c.species, regEntries)}</p>
-                <button onClick={() => setDeleteTarget(c)} className="text-sand-200/40 hover:text-sun-400 shrink-0">
-                  <Trash2 size={15} />
-                </button>
+      {bestList.length > 0 && (
+        <section>
+          <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-ink">
+            <Trophy size={18} className="text-mint" /> Personal Bests
+          </h2>
+          <div className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1">
+            {bestList.map((b) => (
+              <div
+                key={b.species}
+                className="relative isolate flex h-36 w-36 shrink-0 snap-start flex-col justify-end overflow-hidden rounded-card bg-surface p-3"
+              >
+                {b.photoUrl && (
+                  <>
+                    <img src={b.photoUrl} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+                    <div className="absolute inset-0 -z-10 bg-gradient-to-b from-deep-950/20 to-deep-950/90" />
+                  </>
+                )}
+                <p className="text-2xl font-bold text-ink">
+                  {b.sizeInches ? `${b.sizeInches}"` : b.weightLbs ? `${b.weightLbs} lb` : '—'}
+                </p>
+                <p className="line-clamp-2 text-xs text-ink">{resolveSpeciesLabel(b.species, regEntries)}</p>
               </div>
-              <p className="text-xs text-sand-200/50">
-                {fmtDate(c.date)}
-                {c.sizeInches ? ` · ${c.sizeInches}"` : ''}
-                {c.weightLbs ? ` · ${c.weightLbs} lb` : ''}
-                {c.spotId ? ` · ${spots.find((s) => s.id === c.spotId)?.name ?? ''}` : ''}
-              </p>
-              {c.notes && <p className="text-sm text-sand-200/70 mt-1">{c.notes}</p>}
-            </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </section>
+      )}
+
+      <section className="space-y-2">
+        {catchLog.length > 0 && <h2 className="mb-3 text-lg font-semibold text-ink">All Catches</h2>}
+        {catchLog.length === 0 && mode === 'closed' && (
+          <Card className="py-8 text-center text-sm text-ink-muted">No catches logged yet.</Card>
+        )}
+        {catchLog.map((c) => {
+          const name = resolveSpeciesLabel(c.species, regEntries);
+          const spotName = spots.find((s) => s.id === c.spotId)?.name;
+          const details = (
+            <div className="min-w-0 flex-1">
+              <p className="text-base font-semibold text-ink">{name}</p>
+              <p className="text-xs text-ink-muted">{[fmtDate(c.date), spotName].filter(Boolean).join(' · ')}</p>
+            </div>
+          );
+          const size = fmtSize(c) && <p className="shrink-0 text-base font-bold text-ink">{fmtSize(c)}</p>;
+          return (
+            <article key={c.id} className="overflow-hidden rounded-card bg-surface">
+              {c.photoUrl ? (
+                <div className="relative">
+                  <img src={c.photoUrl} alt={name} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                  <IconButton
+                    label={`Delete ${name} catch`}
+                    onClick={() => setDeleteTarget(c)}
+                    className="absolute right-3 top-3 bg-deep-950/70 text-ink backdrop-blur-md"
+                  >
+                    <Trash2 size={18} />
+                  </IconButton>
+                  <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-deep-950/75 px-4 py-3 backdrop-blur-md">
+                    {details}
+                    {size}
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3 py-3 pl-4 pr-2">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-2 text-ink">
+                    <Fish size={20} />
+                  </span>
+                  {details}
+                  {size}
+                  <IconButton label={`Delete ${name} catch`} onClick={() => setDeleteTarget(c)}>
+                    <Trash2 size={18} />
+                  </IconButton>
+                </div>
+              )}
+              {c.notes && <p className={`px-4 pb-4 text-sm text-ink ${c.photoUrl ? 'pt-3' : ''}`}>{c.notes}</p>}
+            </article>
+          );
+        })}
+      </section>
 
       <ConfirmDialog
         open={!!deleteTarget}
         title={`Delete this ${deleteTarget ? resolveSpeciesLabel(deleteTarget.species, regEntries) : ''} catch?`}
         message="This can't be undone."
         onConfirm={() => {
-          if (deleteTarget) removeCatch(deleteTarget.id);
+          setDeleteFailed(false);
+          if (deleteTarget) removeCatch(deleteTarget.id).catch(() => setDeleteFailed(true));
           setDeleteTarget(null);
         }}
         onCancel={() => setDeleteTarget(null)}

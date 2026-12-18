@@ -17,9 +17,9 @@ const pinIcon = (active: boolean) =>
     className: '',
     html: `<div style="
       width:16px;height:16px;border-radius:50%;
-      background:${active ? '#2fb6a8' : '#ff7a3d'};
-      border:2px solid #f8ecd6;
-      box-shadow:0 0 0 2px rgba(0,0,0,0.3);
+      background:${active ? '#ffa033' : '#f3f7f6'};
+      border:2px solid #041418;
+      box-shadow:0 0 0 2px rgba(243,247,246,0.6);
     "></div>`,
     iconSize: [16, 16],
     iconAnchor: [8, 8],
@@ -30,9 +30,9 @@ const buoyIcon = () =>
     className: '',
     html: `<div style="
       width:11px;height:11px;
-      background:#7fe7c4;
+      background:#2fb6a8;
       border:1.5px solid #041418;
-      box-shadow:0 0 0 1.5px rgba(127,231,196,0.4);
+      box-shadow:0 0 0 1.5px rgba(47,182,168,0.4);
     "></div>`,
     iconSize: [11, 11],
     iconAnchor: [5, 5],
@@ -42,7 +42,7 @@ function BuoyPopup({ buoy }: { buoy: Buoy }) {
   const time = new Date(buoy.time).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   return (
     <div className="space-y-0.5 text-xs">
-      <p className="font-display text-sm">Buoy {buoy.id}</p>
+      <p className="text-sm font-semibold">Buoy {buoy.id}</p>
       {buoy.waveHeightM !== null && <p>Wave height: {mToFt(buoy.waveHeightM).toFixed(1)} ft</p>}
       {buoy.dominantPeriodS !== null && <p>Wave period: {buoy.dominantPeriodS}s</p>}
       {buoy.waterTempC !== null && <p>Water temp: {cToF(buoy.waterTempC).toFixed(0)}°F</p>}
@@ -54,7 +54,7 @@ function BuoyPopup({ buoy }: { buoy: Buoy }) {
         </p>
       )}
       {buoy.pressureHpa !== null && <p>Pressure: {Math.round(buoy.pressureHpa)} mb</p>}
-      <p className="text-sand-200/50">As of {time}</p>
+      <p className="text-ink-muted">As of {time}</p>
     </div>
   );
 }
@@ -63,8 +63,8 @@ const pendingPinIcon = () =>
   L.divIcon({
     className: '',
     html: `<svg width="30" height="40" viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 3px rgba(0,0,0,0.45));">
-      <path d="M15 0C6.716 0 0 6.716 0 15c0 10.5 15 25 15 25s15-14.5 15-25C30 6.716 23.284 0 15 0z" fill="#2fb6a8" stroke="#f8ecd6" stroke-width="2"/>
-      <circle cx="15" cy="15" r="5.5" fill="#f8ecd6"/>
+      <path d="M15 0C6.716 0 0 6.716 0 15c0 10.5 15 25 15 25s15-14.5 15-25C30 6.716 23.284 0 15 0z" fill="#ffa033" stroke="#041418" stroke-width="2"/>
+      <circle cx="15" cy="15" r="5.5" fill="#041418"/>
     </svg>`,
     iconSize: [30, 40],
     iconAnchor: [15, 40],
@@ -124,12 +124,13 @@ function LocateButton({ pickMode, onPick }: { pickMode?: boolean; onPick?: (lat:
     <button
       onClick={locate}
       title="Use my current location"
+      aria-label="Use my current location"
       disabled={locating}
-      className="absolute bottom-2 left-2 z-[1000] flex h-9 w-9 items-center justify-center rounded-full border border-deep-700 bg-deep-950/90 text-teal-300 shadow-lg backdrop-blur hover:border-teal-400 disabled:opacity-50"
+      className="absolute bottom-2 left-2 z-[1000] flex h-11 w-11 items-center justify-center rounded-full bg-deep-950/90 text-accent backdrop-blur disabled:opacity-50"
     >
       {locating ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
       {error && (
-        <span className="absolute bottom-full left-0 mb-1.5 whitespace-nowrap rounded-md bg-deep-950/95 px-2 py-1 text-xs text-sun-400">
+        <span className="absolute bottom-full left-0 mb-1.5 whitespace-nowrap rounded-md bg-deep-950/95 px-2 py-1 text-xs text-coral">
           Couldn't get your location
         </span>
       )}
@@ -170,7 +171,7 @@ export function SpotsMap({
 
   return (
     <div className="space-y-1.5">
-      <div className="relative h-[50vh] min-h-[300px] max-h-[500px] w-full overflow-hidden rounded-xl border border-deep-700">
+      <div className="relative h-[50vh] min-h-[300px] max-h-[500px] w-full overflow-hidden rounded-card">
         <MapContainer center={defaultCenter} zoom={11} style={{ height: '100%', width: '100%' }}>
           <TileLayer
             attribution='&copy; OpenStreetMap contributors'
@@ -180,7 +181,7 @@ export function SpotsMap({
           {pickMode && onPick && <ClickCapture onPick={onPick} />}
           <LocateButton pickMode={pickMode} onPick={onPick} />
           {gulfStreamPoints.length > 0 && (
-            <Polyline positions={gulfStreamPoints} pathOptions={{ color: '#ffb84d', weight: 3, opacity: 0.75, dashArray: '6 6' }} />
+            <Polyline positions={gulfStreamPoints} pathOptions={{ color: '#2fb6a8', weight: 3, opacity: 0.75, dashArray: '6 6' }} />
           )}
           {nearbyBuoys.map((b) => (
             <Marker key={b.id} position={[b.lat, b.lon]} icon={buoyIcon()}>
@@ -220,18 +221,18 @@ export function SpotsMap({
           )}
         </MapContainer>
         {(gulfStreamPoints.length > 0 || nearbyBuoys.length > 0) && (
-          <div className="pointer-events-none absolute right-2 top-2 z-[1000] space-y-1 rounded-md bg-deep-950/80 px-2 py-1.5 text-xs text-sand-200/90 backdrop-blur">
+          <div className="pointer-events-none absolute right-2 top-2 z-[1000] space-y-1 rounded-xl bg-deep-950/80 px-2 py-1.5 text-xs text-ink backdrop-blur">
             {gulfStreamPoints.length > 0 && (
               <div className="flex items-center gap-1.5">
                 <svg width="16" height="8" viewBox="0 0 16 8" className="shrink-0">
-                  <line x1="0" y1="4" x2="16" y2="4" stroke="#ffb84d" strokeWidth="2" strokeDasharray="3 2" />
+                  <line x1="0" y1="4" x2="16" y2="4" stroke="#2fb6a8" strokeWidth="2" strokeDasharray="3 2" />
                 </svg>
                 Gulf Stream
               </div>
             )}
             {nearbyBuoys.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: '#7fe7c4', border: '1.5px solid #041418' }} />
+                <span className="inline-block h-2.5 w-2.5 shrink-0" style={{ background: '#2fb6a8', border: '1.5px solid #041418' }} />
                 Buoy
               </div>
             )}
@@ -239,7 +240,7 @@ export function SpotsMap({
         )}
       </div>
       {gulfStreamAsOf && (
-        <p className="text-xs text-sand-200/40">Gulf Stream position (NAVO, as of {gulfStreamAsOf})</p>
+        <p className="text-xs text-ink-muted">Gulf Stream position (NAVO, as of {gulfStreamAsOf})</p>
       )}
     </div>
   );

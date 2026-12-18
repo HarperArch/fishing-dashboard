@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { errorResponse, getSql, jsonResponse, parseImageDataUrl, requireUserId } from './_shared.js';
+import { claimDailyUse } from './_ai-limits.js';
 
 // Node runtime (not edge): uses node:crypto for the upload checksum.
 export const config = { runtime: 'nodejs' };
@@ -68,15 +69,15 @@ export async function POST(req: Request): Promise<Response> {
     return errorResponse('Server is not configured with FISHIAL_CLIENT_ID/FISHIAL_CLIENT_SECRET.', 500);
   }
 
-  let body: { imageDataUrl?: string };
+  let body: { imageDataUrl?: unknown } | null;
   try {
     body = await req.json();
   } catch {
     return errorResponse('Invalid JSON body', 400);
   }
 
-  const imageDataUrl = body.imageDataUrl;
-  if (!imageDataUrl) {
+  const imageDataUrl = body?.imageDataUrl;
+  if (typeof imageDataUrl !== 'string' || !imageDataUrl) {
     return errorResponse('imageDataUrl is required', 400);
   }
 
@@ -86,6 +87,9 @@ export async function POST(req: Request): Promise<Response> {
   }
   const { mediaType, extension, buffer: fileBuffer } = parsed;
   const checksum = createHash('md5').update(fileBuffer).digest('base64');
+
+  const limited = await claimDailyUse(userId, 'photo-id');
+  if (limited) return limited;
 
   try {
     // 1. Exchange API credentials for a short-lived bearer token.

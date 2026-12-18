@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useRegulations } from '../lib/useRegulations';
+import { RegSpecs } from './RegSpecs';
 import { SpeciesCombobox } from './SpeciesCombobox';
 
 export function SpeciesPicker({
@@ -17,24 +18,22 @@ export function SpeciesPicker({
       <SpeciesCombobox selectedId={selectedId} onSelect={onSelect} />
 
       {selected && (
-        <div className="rounded-xl border border-deep-700 bg-deep-900/50 p-4 space-y-1.5 text-sm text-sand-200/75">
-          <p className="font-display text-base text-sand-200">{selected.species}</p>
-          <p><span className="text-sand-200/50">Bag limit: </span>{selected.bagLimit}</p>
-          <p><span className="text-sand-200/50">Size limit: </span>{selected.sizeLimit}</p>
-          <p><span className="text-sand-200/50">Season: </span>{selected.season}</p>
-          {selected.waters && <p><span className="text-sand-200/50">Waters: </span>{selected.waters}</p>}
-          {selected.regionalNotes && <p className="text-xs text-sun-400/90">{selected.regionalNotes}</p>}
-          <p className="text-xs text-sand-200/40">
+        <div className="rounded-card bg-surface space-y-3 p-4 text-sm text-ink">
+          <p className="text-base font-semibold text-ink">{selected.species}</p>
+          <RegSpecs bagLimit={selected.bagLimit} sizeLimit={selected.sizeLimit} season={selected.season} />
+          {selected.waters && <p><span className="text-ink-muted">Waters: </span>{selected.waters}</p>}
+          {selected.regionalNotes && <p className="text-xs text-coral">{selected.regionalNotes}</p>}
+          <p className="text-xs text-ink-muted">
             Florida state waters only (3 nm Atlantic / 9 nm Gulf) — federal water isn't covered here.
           </p>
           <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
             <Link
               to={`/chat?q=${encodeURIComponent(`What are the current Florida regulations for ${selected.species}?`)}`}
-              className="text-teal-300 underline text-sm"
+              className="inline-flex min-h-11 items-center text-sm text-accent underline"
             >
               Confirm current regs in Chat →
             </Link>
-            <Link to="/reference" className="text-sand-200/50 underline text-sm">
+            <Link to="/reference" className="inline-flex min-h-11 items-center text-sm text-ink-muted underline">
               Offline reference (no signal)
             </Link>
           </div>

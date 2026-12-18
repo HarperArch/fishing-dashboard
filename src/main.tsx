@@ -11,10 +11,27 @@ if (!clerkPublishableKey) {
   throw new Error('VITE_CLERK_PUBLISHABLE_KEY is not set (see .env.example)')
 }
 
+// Matches Clerk's sign-in card and account menu to the theme in index.css.
+const clerkAppearance = {
+  variables: {
+    colorPrimary: '#ffa033',
+    colorTextOnPrimaryBackground: '#041418',
+    colorBackground: '#0d2a33',
+    colorInputBackground: '#17404c',
+    colorInputText: '#f3f7f6',
+    colorText: '#f3f7f6',
+    colorTextSecondary: '#a9c0c4',
+    colorNeutral: '#f3f7f6',
+    colorDanger: '#ff8f7a',
+    borderRadius: '1rem',
+    fontFamily: '"Manrope Variable", ui-sans-serif, system-ui, sans-serif',
+  },
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <ClerkProvider publishableKey={clerkPublishableKey} afterSignOutUrl="/">
+      <ClerkProvider publishableKey={clerkPublishableKey} afterSignOutUrl="/" appearance={clerkAppearance}>
         <AuthGate />
       </ClerkProvider>
     </BrowserRouter>

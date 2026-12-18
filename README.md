@@ -100,7 +100,10 @@ src/
 api/
   fishing-chat.ts    Vercel serverless function (Node runtime) — Claude, streamed, web_fetch/web_search scoped to myfwc.com/flsenate.gov for regulations questions
   identify-fish.ts   Vercel serverless function (Node runtime) — calls the Fishial recognition API on a catch photo, maps its scientific-name match back to the app's species list
+  weekly-reports.ts  private function run by the `weekly-fishing-reports` schedule in vercel.json (Thursdays 6 AM Florida time) — Claude + web search writes one cited report per region that has a saved spot (_regions.ts, _generate-report.ts) into `fishing_reports`. Run it by hand with `vercel schedules invoke weekly-fishing-reports`
+  fishing-reports.ts serves those reports to the Reports page
   spots.ts, catches.ts, gear-lists.ts, gear-items.ts, regulations.ts   endpoints backing AppState.tsx and the regulations browser (Postgres via @neondatabase/serverless; catches.ts also uploads photos to Vercel Blob)
+  _ai-limits.ts      daily per-user and app-wide limits for chat and photo ID, counted in the `ai_usage` table. Both features refuse requests if that table is missing, so run migrate-db.mjs before deploying
   _shared.ts         helpers shared across the functions above, incl. requireUserId (Clerk token verification) — not its own route, Vercel skips underscore-prefixed files
 scripts/
   extract-regs.mjs        dev tool: `node scripts/extract-regs.mjs <path-to-pdf>` re-extracts a new FWC regulations pamphlet into regulations/fl-saltwater-regs.json (uses Claude's PDF document support, no OCR/rasterization needed)

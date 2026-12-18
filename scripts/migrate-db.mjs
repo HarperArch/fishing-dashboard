@@ -205,6 +205,28 @@ await sql`
 // by scripts/enrich-regs-scientific-names.mjs, not backfilled here.
 await sql`alter table regulations add column if not exists scientific_name text`;
 
+// One row per region, replaced each week by api/weekly-reports.ts.
+await sql`
+  create table if not exists fishing_reports (
+    region text primary key,
+    summary text not null,
+    catches jsonb not null default '[]'::jsonb,
+    generated_at timestamptz not null default now()
+  )
+`;
+
+// Daily counts behind the AI limits in api/_ai-limits.ts. user_id '*' is the
+// whole app's total.
+await sql`
+  create table if not exists ai_usage (
+    user_id text not null,
+    kind text not null,
+    day date not null,
+    uses integer not null,
+    primary key (user_id, kind, day)
+  )
+`;
+
 console.log('Tables ready.');
 
 const existingSpots = await sql`select count(*)::int as count from spots`;

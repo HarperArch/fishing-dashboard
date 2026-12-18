@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { ChevronLeft, Waves, MapPin, MessageCircle, BookMarked, Backpack, Scale, ExternalLink, WifiOff } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { House, User, MapPin, MessageCircle, Camera, Backpack, Scale, ExternalLink, WifiOff } from 'lucide-react';
+import { PageHeader } from '../components/ui';
 
 function Section({
   id,
@@ -14,12 +15,12 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="rounded-xl border border-deep-700 bg-deep-900/50 p-4 space-y-2 scroll-mt-20">
-      <h2 className="flex items-center gap-2 font-display text-base text-sand-200">
-        {icon}
+    <section id={id} className="scroll-mt-20 space-y-3 rounded-card bg-surface p-4">
+      <h2 className="flex items-center gap-3 text-lg font-semibold text-ink">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-2">{icon}</span>
         {title}
       </h2>
-      <div className="space-y-2 text-sm text-sand-200/75">{children}</div>
+      <div className="space-y-3 text-sm leading-relaxed text-ink">{children}</div>
     </section>
   );
 }
@@ -36,16 +37,9 @@ export function Help() {
 
   return (
     <div className="space-y-4">
-      <Link to="/" className="flex items-center gap-1 text-sm text-sand-200/60 hover:text-sand-200">
-        <ChevronLeft size={16} /> Back to Dashboard
-      </Link>
+      <PageHeader lead="How to use" title="Your App Guide" backTo="/" />
 
-      <div>
-        <h1 className="font-display text-lg text-sand-200">App Guide</h1>
-        <p className="text-xs text-sand-200/50 mt-0.5">What each tab does and how to use it.</p>
-      </div>
-
-      <Section id="scoring" icon={<Waves size={16} className="text-teal-400" />} title="Dashboard">
+      <Section id="scoring" icon={<House size={18} />} title="Home">
         <p>
           The score card shows today's best fishing window — a 0-100% score and a label (Strong/Good/Slow),
           based on solunar timing (moon overhead/underfoot, moonrise/moonset), whether the tide is actively
@@ -53,9 +47,9 @@ export function Help() {
           an hour-by-hour breakdown of the next 24 hours instead of just the one recommended window.
         </p>
         <p>
-          Below that: the 7-Day Outlook strip (tap it for the full week view), a tide chart, a full conditions
-          grid (wind, pressure, waves, water/air temp, sunrise/sunset, moon phase), a target species picker
-          with behavior/bait tips, and shortcuts to real fishing reports and the regulations database.
+          Below that: tide, wind and water temp at a glance, the reasons behind the score, the 7-Day Outlook
+          (tap it for the full week view), tide and current charts, full conditions, and a target species
+          picker.
         </p>
         <p>
           <strong>How the score is calculated:</strong> it combines real data — actual moon position from an
@@ -71,15 +65,15 @@ export function Help() {
           <strong>About the 7-Day Outlook:</strong> same scoring, same data sources, just projected further out.
           Tide and moon timing are exact for any date — those never lose accuracy. Wind and pressure, though, come
           from weather forecast models, and forecast skill drops off sharply past a few days out (that's true of
-          every weather app, not something specific to this one). Days 1-2 are marked high confidence, 3-4 medium,
-          and 5-7 low — treat the back half of the week as a rough guide for planning, not a precise call.
+          every weather app, not something specific to this one). Days 1-2 are marked high confidence, 3-5 medium,
+          and 6-7 a rough guide — treat the back half of the week as a rough guide for planning, not a precise call.
         </p>
       </Section>
 
-      <Section icon={<MapPin size={16} className="text-teal-400" />} title="Spots">
+      <Section icon={<MapPin size={18} />} title="Spots">
         <p>
           Your saved fishing spots on a map. Whichever spot is <strong>active</strong> (tap one to select it, or use
-          the dropdown on Dashboard) is what the Dashboard's conditions and score are calculated for.
+          the dropdown on Home) is what the Home screen's conditions and score are calculated for.
         </p>
         <p>
           Tap the <strong>+</strong> button to add a new spot on its own screen — tap the map to drop a pin (or enter
@@ -88,34 +82,39 @@ export function Help() {
         </p>
       </Section>
 
-      <Section icon={<MessageCircle size={16} className="text-teal-400" />} title="Chat">
+      <Section icon={<MessageCircle size={18} />} title="Chat">
         <p>
           A live AI fishing assistant. Technique, species, gear, and general questions get answered directly.
           Regulation questions (bag limits, size limits, seasons) are looked up live from official Florida (FWC)
           sources every time and cited below the reply, since those rules change — always verify before keeping
           a fish.
         </p>
+        <p>You can ask up to 30 questions a day. It remembers the last few messages, not the whole conversation.</p>
       </Section>
 
-      <Section icon={<BookMarked size={16} className="text-teal-400" />} title="Log">
+      <Section icon={<Camera size={18} />} title="Log">
         <p>Record your catches two ways:</p>
         <p>
           <strong>Take a Photo</strong> — the app tries to identify the species from the picture, and tries live
           GPS to auto-pick whichever saved spot you're closest to (falls back to your currently active spot if
           GPS isn't available or you're not near a saved spot).
         </p>
+        <p>
+          Location data is removed from photos before they're uploaded, and deleting a catch deletes its photo. You
+          can identify up to 30 photos a day.
+        </p>
         <p><strong>Enter Manually</strong> — skips the photo, same GPS auto-pick still applies to the Spot field.</p>
         <p>Personal bests per species show at the top once you've logged a few catches.</p>
       </Section>
 
-      <Section icon={<Backpack size={16} className="text-teal-400" />} title="Gear">
+      <Section icon={<Backpack size={18} />} title="Gear">
         <p>
           Checklist-style packing lists. You start with 5 presets (Inshore/Flats, Surf, Intercoastal/Dock,
           Offshore/Inlet, Tarpon/Big Game) — check items off as you pack, or add your own custom lists and items.
         </p>
       </Section>
 
-      <Section icon={<Scale size={16} className="text-teal-400" />} title="Regs (Regulations Database)">
+      <Section icon={<Scale size={18} />} title="Regs (Regulations Database)">
         <p>
           A full, searchable Florida saltwater regulations reference — bag limits, size limits, and seasons for
           far more species than the app tracks in detail elsewhere, extracted from the official FWC pamphlet.
@@ -123,19 +122,23 @@ export function Help() {
         </p>
       </Section>
 
-      <Section icon={<WifiOff size={16} className="text-teal-400" />} title="Offline Reference">
+      <Section icon={<WifiOff size={18} />} title="Offline Reference">
         <p>
-          Linked from the Chat and Dashboard species cards. A small, cached snapshot of regulations for the 10
+          Linked from the Chat and Home species cards. A small, cached snapshot of regulations for the 10
           species this app tracks in detail, bundled into the app so it works with no signal at all — unlike the
           live Chat or the full Regs database, both of which need a connection.
         </p>
       </Section>
 
-      <Section icon={<ExternalLink size={16} className="text-teal-400" />} title="Reports">
-        <p>Curated links out to real, existing fishing-report sites — not a live feed from this app, just a shortcut to what other anglers are catching right now.</p>
+      <Section icon={<ExternalLink size={18} />} title="Reports">
+        <p>
+          A weekly AI-written summary of what's being caught near your active spot, put together every Thursday
+          morning from recent public reports. Each catch links to where it came from. It can make mistakes, so check
+          the source before you plan a trip around it. Links to other report sites are at the bottom.
+        </p>
       </Section>
 
-      <Section icon={<Waves size={16} className="text-teal-400" />} title="Your account & data">
+      <Section icon={<User size={18} />} title="Your account & data">
         <p>
           Spots, catch log, and gear lists are private to your account — nobody else using this app sees them.
           Sign out from the avatar icon in the top-right corner of the header.

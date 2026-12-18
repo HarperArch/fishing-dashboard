@@ -1,4 +1,5 @@
-import { put } from '@vercel/blob';
+import { randomUUID } from 'node:crypto';
+import { del, put } from '@vercel/blob';
 import { getSql, jsonResponse, errorResponse, parseImageDataUrl, requireUserId } from './_shared.js';
 
 export const config = { runtime: 'nodejs' };
@@ -54,7 +55,8 @@ export async function POST(req: Request): Promise<Response> {
     if (!parsed) {
       return errorResponse('photoDataUrl must be a base64 jpeg/png/gif/webp data URL', 400);
     }
-    const blob = await put(`catches/${Date.now()}.${parsed.extension}`, parsed.buffer, {
+    // Photos are readable by anyone with the URL, so it must not be guessable.
+    const blob = await put(`catches/${randomUUID()}.${parsed.extension}`, parsed.buffer, {
       access: 'public',
       contentType: parsed.mediaType,
     });
@@ -80,6 +82,12 @@ export async function DELETE(req: Request): Promise<Response> {
   const id = new URL(req.url).searchParams.get('id');
   if (!id) return errorResponse('id query param is required', 400);
   const sql = getSql();
+  const rows = (await sql`
+    select photo_url from catch_log where id = ${id} and user_id = ${userId}
+  `) as Pick<CatchRow, 'photo_url'>[];
+  // Photo first: if this fails the catch is still there to retry, rather than
+  // leaving a photo online that nothing points to.
+  if (rows[0]?.photo_url) await del(rows[0].photo_url);
   await sql`delete from catch_log where id = ${id} and user_id = ${userId}`;
   return jsonResponse({ ok: true });
 }

@@ -1,18 +1,20 @@
 import { SignedIn, SignedOut, SignIn } from '@clerk/clerk-react';
 import { AppStateProvider } from '../context/AppState';
+import { SPOT_PHOTOS } from '../lib/spotPhotos';
 import App from '../App';
 
 export function AuthGate() {
   return (
     <>
       <SignedOut>
-        <div className="flex min-h-svh items-center justify-center px-4 py-8">
-          <div className="w-full max-w-sm space-y-6">
-            <h1 className="text-center font-display text-xl tracking-wide bg-gradient-to-r from-sand-200 to-teal-300 bg-clip-text text-transparent">
-              Reel-ality Check
-            </h1>
-            <SignIn routing="virtual" />
-          </div>
+        <div className="relative isolate flex min-h-svh flex-col items-center justify-center gap-8 px-4 py-8">
+          <img src={SPOT_PHOTOS.dock} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-deep-950/50 to-deep-950/90" />
+          <h1 className="text-center text-4xl leading-tight tracking-tight text-ink">
+            <span className="block font-light">Know before you go</span>
+            <span className="block font-bold">Reel-ality Check</span>
+          </h1>
+          <SignIn routing="virtual" />
         </div>
       </SignedOut>
       <SignedIn>

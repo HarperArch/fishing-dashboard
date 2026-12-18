@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, ShieldAlert, WifiOff } from 'lucide-react';
+import { Search, WifiOff } from 'lucide-react';
 import { useRegulations, matchesQuery } from '../lib/useRegulations';
+import { RegSpecs } from '../components/RegSpecs';
+import { Card, Chip, Notice, PageHeader } from '../components/ui';
 
 export function Regulations() {
   const { entries, loading, error } = useRegulations();
@@ -12,76 +14,62 @@ export function Regulations() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="font-display text-lg text-sand-200">Regulations Database</h1>
-        <p className="text-xs text-sand-200/50 mt-0.5">
-          {entries.length > 0 ? `${entries.length} species/rules` : 'Full Florida saltwater regulations'}
-          {asOf ? ` — snapshot as of ${asOf}` : ''}. Always verify at myfwc.com before keeping a fish.
-        </p>
-      </div>
-
-      <div className="flex items-start gap-2 rounded-xl border border-deep-700 bg-deep-900/50 p-3 text-xs text-sand-200/60">
-        <ShieldAlert size={15} className="shrink-0 mt-0.5 text-sun-400" />
-        <p>
-          Florida <strong>state</strong> regulations only — state waters extend 3 nautical miles offshore on the
-          Atlantic coast and 9 nautical miles on the Gulf coast. Beyond that is federal water, regulated separately
-          by NOAA Fisheries (not yet covered here).
-        </p>
-      </div>
+      <PageHeader lead="Florida saltwater" title="Regulations" />
 
       <div className="relative">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-sand-200/40" />
+        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
         <input
+          type="search"
+          aria-label="Search species"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search species…"
-          className="w-full rounded-lg border border-deep-700 bg-deep-950 py-2 pl-9 pr-3 text-sm text-sand-200 placeholder:text-sand-200/30"
+          className="field pl-11"
         />
       </div>
 
-      <Link
-        to="/reference"
-        className="flex items-center gap-1.5 text-xs text-sand-200/50 hover:text-sand-200/80"
-      >
-        <WifiOff size={12} />
-        No signal? Use the offline reference instead →
-      </Link>
+      <Notice tone="warn">
+        <p>
+          <strong>Always verify at myfwc.com before keeping a fish.</strong>
+          {asOf ? ` This is a snapshot as of ${asOf}.` : ''}
+        </p>
+        <p className="mt-1 text-xs text-ink-muted">
+          Covers Florida state waters only: 3 nautical miles out on the Atlantic coast, 9 on the Gulf coast. Federal
+          waters beyond that have separate NOAA rules that aren't covered here.
+        </p>
+      </Notice>
 
-      {loading && <p className="text-sm text-sand-200/50">Loading regulations…</p>}
-      {error && <p className="text-sm text-sun-400">{error}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-x-4">
+        <p className="text-sm text-ink-muted">{entries.length > 0 && `${filtered.length} of ${entries.length} rules`}</p>
+        <Link to="/reference" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent">
+          <WifiOff size={16} /> Offline reference
+        </Link>
+      </div>
+
+      {loading && <Card className="text-sm text-ink-muted">Loading regulations…</Card>}
+      {error && <Notice tone="warn">{error}</Notice>}
 
       {!loading && !error && filtered.length === 0 && (
-        <p className="text-center text-sm text-sand-200/40 py-6">No matches for "{query}".</p>
+        <Card className="text-center text-sm text-ink-muted">No matches for "{query}".</Card>
       )}
 
       <div className="space-y-2">
         {filtered.map((r) => (
-          <div key={r.id} className="rounded-xl border border-deep-700 bg-deep-900/50 p-4 space-y-1.5">
-            <div className="flex items-start justify-between gap-2">
-              <p className="font-display text-base text-sand-200">{r.species}</p>
-              {r.category && (
-                <span className="shrink-0 rounded-full border border-deep-600 px-2 py-0.5 text-xs text-sand-200/50">
-                  {r.category}
-                </span>
-              )}
+          <Card key={r.id} className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="min-w-0 text-lg font-semibold text-ink [overflow-wrap:anywhere]">{r.species}</h2>
+              {r.category && <Chip className="bg-surface-2 text-ink">{r.category}</Chip>}
             </div>
-            <p className="text-sm text-sand-200/75">
-              <span className="text-sand-200/50">Bag limit: </span>{r.bagLimit}
-            </p>
-            <p className="text-sm text-sand-200/75">
-              <span className="text-sand-200/50">Size limit: </span>{r.sizeLimit}
-            </p>
-            <p className="text-sm text-sand-200/75">
-              <span className="text-sand-200/50">Season: </span>{r.season}
-            </p>
+            <RegSpecs bagLimit={r.bagLimit} sizeLimit={r.sizeLimit} season={r.season} />
             {r.waters && (
-              <p className="text-sm text-sand-200/75">
-                <span className="text-sand-200/50">Waters: </span>{r.waters}
+              <p className="text-sm text-ink">
+                <span className="text-ink-muted">Waters: </span>
+                {r.waters}
               </p>
             )}
-            {r.regionalNotes && <p className="text-xs text-sun-400/90 pt-1">{r.regionalNotes}</p>}
-            {r.gearNotes && <p className="text-xs text-sand-200/50 pt-1">{r.gearNotes}</p>}
-          </div>
+            {r.regionalNotes && <p className="text-sm text-coral">{r.regionalNotes}</p>}
+            {r.gearNotes && <p className="text-sm text-ink-muted">{r.gearNotes}</p>}
+          </Card>
         ))}
       </div>
     </div>

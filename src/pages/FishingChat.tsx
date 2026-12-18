@@ -1,14 +1,24 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
-import { Send, ExternalLink, ShieldAlert, WifiOff } from 'lucide-react';
+import { Send, ExternalLink, WifiOff } from 'lucide-react';
 import type { ChatMessage } from '../types';
 import { newId } from '../lib/storage';
 import { useAuthedFetch } from '../lib/useAuthedFetch';
 import { useAppState } from '../context/AppState';
+import { IconButton, Notice, PageHeader } from '../components/ui';
 
 const RESET_MARKER = '[[FISH_RESET]]';
 const SOURCES_MARKER = '[[FISH_SOURCES]]';
+
+// Matches the limit in api/fishing-chat.ts.
+const MAX_QUESTION_CHARS = 1000;
+
+const SUGGESTED_QUESTIONS = [
+  "What's the slot size for redfish right now?",
+  'Best lure for snook at night?',
+  'Why does moving tide matter?',
+];
 
 // The assistant writes light markdown (bold via **text**); render just that
 // rather than pulling in a full markdown library for one construct.
@@ -30,11 +40,12 @@ export function FishingChat() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messages.length === 0) return;
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, streaming]);
 
-  const send = async () => {
-    const text = input.trim();
+  const send = async (question = input) => {
+    const text = question.trim().slice(0, MAX_QUESTION_CHARS);
     if (!text || streaming) return;
 
     const userMsg: ChatMessage = { id: newId(), role: 'user', content: text, createdAt: new Date().toISOString() };
@@ -51,10 +62,13 @@ export function FishingChat() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ messages: nextMessages.map((m) => ({ role: m.role, content: m.content })) }),
       });
-      if (!res.ok || !res.body) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? 'Request failed');
+      if (res.status === 429) {
+        const data = await res.json();
+        setError(data.error);
+        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        return;
       }
+      if (!res.ok || !res.body) throw new Error('Request failed');
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -92,52 +106,62 @@ export function FishingChat() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100svh-9rem)]">
-      <div className="flex items-start gap-2 rounded-xl border border-deep-700 bg-deep-900/50 p-3 mb-2 text-xs text-sand-200/60">
-        <ShieldAlert size={15} className="shrink-0 mt-0.5 text-sun-400" />
-        <p>Ask about technique, species, gear, or regulations. Regulation answers are looked up live from official Florida (FWC) sources and cited below the reply — always verify before keeping a fish. Florida saltwater/intercoastal only.</p>
+    // Fills the space between the header and the bottom nav: 10.75rem is the
+    // header plus the page's own top and bottom padding.
+    <div className="flex h-[calc(100svh-10.75rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col">
+      <div className="flex items-end justify-between gap-2">
+        <PageHeader lead="Ask the" title="Fishing Assistant" />
+        <Link to="/reference" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent">
+          <WifiOff size={16} /> Offline regs
+        </Link>
       </div>
+      <p className="mb-3 mt-1 text-xs text-ink-muted">Florida saltwater only. Always verify rules before keeping a fish.</p>
 
-      <Link
-        to="/reference"
-        className="flex items-center gap-1.5 text-xs text-sand-200/50 hover:text-sand-200/80 mb-3"
-      >
-        <WifiOff size={12} />
-        No signal? View the offline regulations reference →
-      </Link>
-
-      <div className="flex-1 overflow-y-auto space-y-3 pb-3">
+      <div className="flex-1 space-y-3 overflow-y-auto pb-3">
         {messages.length === 0 && (
-          <div className="text-center py-8 space-y-2">
-            <p className="text-sm text-sand-200/70">
-              {user?.firstName ? `Welcome back, ${user.firstName}! 🎣` : 'Welcome! 🎣'}
-            </p>
-            <p className="text-sm text-sand-200/40">
-              Ask anything about Florida saltwater fishing — "What's the slot size for redfish right now?", "Best lure for snook at night?", "Why does moving tide matter?"
-            </p>
+          <div className="space-y-4">
+            <Notice>
+              <p>{user?.firstName ? `Welcome back, ${user.firstName}!` : 'Welcome!'} Ask about technique, species, gear or regulations.</p>
+              <p className="mt-1 text-xs text-ink-muted">
+                Regulation answers are looked up live from official Florida (FWC) sources and cited below the reply.
+              </p>
+            </Notice>
+            <div className="flex flex-col items-start gap-2">
+              {SUGGESTED_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={streaming}
+                  onClick={() => send(q)}
+                  className="min-h-11 rounded-full bg-surface-2 px-4 py-2 text-left text-sm text-ink"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
-              className={`min-w-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
-                m.role === 'user' ? 'bg-teal-400 text-deep-950' : 'bg-deep-900/70 border border-deep-700 text-sand-200'
+              className={`min-w-0 max-w-[85%] rounded-3xl px-4 py-3 text-sm leading-relaxed ${
+                m.role === 'user' ? 'rounded-br-lg bg-accent text-deep-950' : 'rounded-bl-lg bg-surface text-ink'
               }`}
             >
               <p className="whitespace-pre-wrap break-words">
                 {m.content ? renderContent(m.content) : streaming ? 'Thinking…' : ''}
               </p>
               {m.sources && m.sources.length > 0 && (
-                <div className="mt-2 pt-2 border-t border-deep-700/60 space-y-1">
+                <div className="mt-2 border-t border-white/15 pt-1">
                   {m.sources.map((s) => (
                     <a
                       key={s.url}
                       href={s.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-1 text-xs text-teal-300 underline"
+                      className="flex min-h-11 items-center gap-2 text-sm text-accent underline"
                     >
-                      <ExternalLink size={11} className="shrink-0" />
+                      <ExternalLink size={14} className="shrink-0" />
                       <span className="truncate">{s.title}</span>
                     </a>
                   ))}
@@ -146,25 +170,23 @@ export function FishingChat() {
             </div>
           </div>
         ))}
-        {error && <p className="text-sm text-sun-400">{error}</p>}
+        {error && <Notice tone="warn">{error}</Notice>}
         <div ref={bottomRef} />
       </div>
 
-      <div className="flex gap-2 pt-2 border-t border-deep-800">
+      <div className="flex gap-2 pt-2">
         <input
+          aria-label="Your question"
           value={input}
+          maxLength={MAX_QUESTION_CHARS}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && send()}
           placeholder="Ask about fishing…"
-          className="flex-1 rounded-full border border-deep-700 bg-deep-900 px-4 py-2.5 text-sm text-sand-200 placeholder:text-sand-200/30"
+          className="field"
         />
-        <button
-          onClick={send}
-          disabled={streaming || !input.trim()}
-          className="flex items-center justify-center rounded-full bg-teal-400 w-10 h-10 shrink-0 text-deep-950 disabled:opacity-40"
-        >
-          <Send size={16} />
-        </button>
+        <IconButton label="Send" onClick={() => send()} disabled={streaming || !input.trim()} className="bg-accent text-deep-950">
+          <Send size={18} />
+        </IconButton>
       </div>
     </div>
   );

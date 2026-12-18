@@ -4,8 +4,10 @@ import { Trash2, Pencil, Plus } from 'lucide-react';
 import { useAppState } from '../context/AppState';
 import { SpotsMap } from '../components/SpotsMap';
 import { SpotForm } from '../components/SpotForm';
+import { Card, Chip, IconButton, PageHeader } from '../components/ui';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { emptySpotForm, useScrollToMap, type SpotFormValue } from '../lib/spotForm';
+import { SPOT_PHOTOS } from '../lib/spotPhotos';
+import { SPOT_TYPES, emptySpotForm, useScrollToMap, type SpotFormValue } from '../lib/spotForm';
 import type { Spot } from '../types';
 
 export function Spots() {
@@ -54,6 +56,7 @@ export function Spots() {
 
   return (
     <div className="space-y-4">
+      <PageHeader lead="Your fishing" title="Spots" />
       <div ref={mapRef}>
         <SpotsMap
           spots={spots}
@@ -69,7 +72,7 @@ export function Spots() {
       </div>
 
       {editingId && (
-        <div className="rounded-xl border border-deep-700 bg-deep-900/60 p-4">
+        <Card>
           <SpotForm
             value={form}
             onChange={setForm}
@@ -82,41 +85,52 @@ export function Spots() {
             onCancel={cancel}
             saving={saving}
           />
-        </div>
+        </Card>
       )}
 
       <div className="space-y-2 pb-20">
-        {spots.map((s) => (
-          <div
-            key={s.id}
-            onClick={() => setActiveSpotId(s.id)}
-            className={`rounded-xl border p-4 cursor-pointer transition-colors ${
-              s.id === activeSpotId ? 'border-teal-400/60 bg-teal-400/5' : 'border-deep-700 bg-deep-900/40'
-            }`}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="font-display text-base text-sand-200">{s.name}</p>
-                <p className="text-xs text-sand-200/50 capitalize">{s.type} · {s.coords.lat.toFixed(4)}, {s.coords.lon.toFixed(4)}</p>
-              </div>
-              <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                <button onClick={() => startEdit(s)} className="rounded-lg p-1.5 text-sand-200/50 hover:text-teal-300">
-                  <Pencil size={15} />
+        {spots.length === 0 && (
+          <Card className="text-center text-sm text-ink-muted">No spots yet. Tap + to add your first one.</Card>
+        )}
+        {spots.map((s) => {
+          const active = s.id === activeSpotId;
+          return (
+            <div key={s.id} className={`rounded-card bg-surface p-3 ${active ? 'ring-2 ring-accent' : ''}`}>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setActiveSpotId(s.id)}
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left"
+                >
+                  <img src={SPOT_PHOTOS[s.type]} alt="" className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
+                  <span className="min-w-0">
+                    <span className="block text-base font-semibold text-ink">{s.name}</span>
+                    <span className="block text-xs text-ink-muted">
+                      {SPOT_TYPES.find((t) => t.value === s.type)?.label} · {s.coords.lat.toFixed(4)}, {s.coords.lon.toFixed(4)}
+                    </span>
+                    {active && <Chip className="mt-1.5 bg-accent/15 text-accent">Active on Home</Chip>}
+                  </span>
                 </button>
-                <button onClick={() => setDeleteTarget(s)} className="rounded-lg p-1.5 text-sand-200/50 hover:text-sun-400">
-                  <Trash2 size={15} />
-                </button>
+                <div className="flex shrink-0">
+                  <IconButton label={`Edit ${s.name}`} onClick={() => startEdit(s)}>
+                    <Pencil size={18} />
+                  </IconButton>
+                  <IconButton label={`Delete ${s.name}`} onClick={() => setDeleteTarget(s)}>
+                    <Trash2 size={18} />
+                  </IconButton>
+                </div>
               </div>
+              {s.notes && <p className="mt-2 px-1 text-sm text-ink">{s.notes}</p>}
             </div>
-            {s.notes && <p className="mt-2 text-sm text-sand-200/70">{s.notes}</p>}
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       <Link
         to="/spots/new"
         aria-label="Add a spot"
-        className="fixed bottom-24 right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-teal-400 text-deep-950 shadow-lg shadow-black/40"
+        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-deep-950 shadow-lg shadow-black/40"
       >
         <Plus size={24} />
       </Link>
