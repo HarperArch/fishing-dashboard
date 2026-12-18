@@ -32,9 +32,7 @@ export interface ConditionsSnapshot {
   currentStationDistanceMiles: number | null;
   solunar: SolunarResult;
   /** Same solunar periods as `solunar`, but spanning the next 7 days instead
-   * of just today — kept separate so `computeVerdict` (which scans all of
-   * `solunar` with no date filtering) doesn't start considering future days'
-   * windows as part of "today's" verdict. Only the weekly outlook uses this. */
+   * of just today. */
   solunarWeek: { major: Period[]; minor: Period[] };
   moon: MoonPhaseInfo;
   /** Hourly forecast for today, used to score bite windows across the day rather than just "now". */

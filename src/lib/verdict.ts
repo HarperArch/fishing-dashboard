@@ -6,6 +6,8 @@ export interface VerdictWindow {
   end: Date;
   kind: 'major' | 'minor';
   tideAligned: boolean;
+  /** True once today's windows are over and this is the next day's. */
+  tomorrow: boolean;
 }
 
 export type ReasonTone = 'good' | 'warn' | 'bad';
@@ -74,6 +76,13 @@ function waterTempFactor(seaSurfaceTempF: number): { delta: number; reason: Verd
   return { delta: 0, reason: null };
 }
 
+/** Today's sunrise or sunset moved to another day; it shifts by about a minute a day. */
+function onDayOf(day: Date, time: Date): Date {
+  const moved = new Date(day);
+  moved.setHours(time.getHours(), time.getMinutes(), 0, 0);
+  return moved;
+}
+
 function twilightReason(windowStart: Date, sunrise: Date, sunset: Date): VerdictReason | null {
   const bufferMs = 90 * 60 * 1000;
   const nearSunrise = Math.abs(windowStart.getTime() - sunrise.getTime()) <= bufferMs;
@@ -90,19 +99,43 @@ function twilightReason(windowStart: Date, sunrise: Date, sunset: Date): Verdict
   return { text: `This window lines up with ${label.toLowerCase()} — low light often means a more active bite.`, tone: 'good' };
 }
 
-export function computeVerdict(snapshot: ConditionsSnapshot | null): Verdict {
+const midpoint = (p: Period) => new Date((p.start.getTime() + p.end.getTime()) / 2);
+
+/** Forecast for the hour nearest `time`, in the same shape as `snapshot.now`. */
+function forecastAt(snapshot: ConditionsSnapshot, time: Date) {
+  const { hourly } = snapshot;
+  let idx = 0;
+  hourly.time.forEach((t, i) => {
+    if (Math.abs(t.getTime() - time.getTime()) < Math.abs(hourly.time[idx].getTime() - time.getTime())) idx = i;
+  });
+  const delta = hourly.pressureMb[idx] - hourly.pressureMb[Math.max(0, idx - 3)];
+  const pressureTrend: PressureTrend = delta > 0.7 ? 'rising' : delta < -0.7 ? 'falling' : 'steady';
+  return { pressureTrend, windSpeedMph: hourly.windSpeedMph[idx], seaSurfaceTempF: hourly.seaSurfaceTempF[idx] };
+}
+
+/** Scores the best window still ahead: today's if any are left (including one
+ * already under way), otherwise tomorrow's. */
+export function computeVerdict(snapshot: ConditionsSnapshot | null, now = new Date()): Verdict {
   if (!snapshot) {
     return { score: 0, label: 'No data yet', window: null, reasons: [{ text: 'Waiting on conditions data.', tone: 'warn' }] };
   }
 
-  const candidates: VerdictWindow[] = [
-    ...snapshot.solunar.major.map((p) => ({ ...p, kind: 'major' as const, tideAligned: tideAlignsWith(p, snapshot.tides) })),
-    ...snapshot.solunar.minor.map((p) => ({ ...p, kind: 'minor' as const, tideAligned: tideAlignsWith(p, snapshot.tides) })),
-  ];
+  const windowsOn = (day: Date, tomorrow: boolean): VerdictWindow[] =>
+    (['major', 'minor'] as const).flatMap((kind) =>
+      snapshot.solunarWeek[kind]
+        // By midpoint, so a window straddling midnight belongs to one day only.
+        .filter((p) => p.end > now && midpoint(p).toDateString() === day.toDateString())
+        .map((p) => ({ ...p, kind, tideAligned: tideAlignsWith(p, snapshot.tides), tomorrow }))
+    );
+
+  const nextDay = new Date(now);
+  nextDay.setDate(nextDay.getDate() + 1);
+  let candidates = windowsOn(now, false);
+  if (candidates.length === 0) candidates = windowsOn(nextDay, true);
 
   if (candidates.length === 0) {
     const pressure = pressureFactor(snapshot.now.pressureTrend);
-    return { score: 30, label: 'Slow window expected', window: null, reasons: [{ text: 'No solunar period data available for today.', tone: 'warn' }, pressure.reason] };
+    return { score: 30, label: 'Slow window expected', window: null, reasons: [{ text: 'No solunar period data available.', tone: 'warn' }, pressure.reason] };
   }
 
   candidates.sort((a, b) => {
@@ -132,11 +165,13 @@ export function computeVerdict(snapshot: ConditionsSnapshot | null): Verdict {
     },
   ];
 
-  const pressure = pressureFactor(snapshot.now.pressureTrend);
+  const conditions = best.tomorrow ? forecastAt(snapshot, midpoint(best)) : snapshot.now;
+
+  const pressure = pressureFactor(conditions.pressureTrend);
   score += pressure.delta;
   reasons.push(pressure.reason);
 
-  const wind = windFactor(snapshot.now.windSpeedMph);
+  const wind = windFactor(conditions.windSpeedMph);
   score += wind.delta;
   if (wind.reason) reasons.push(wind.reason);
 
@@ -144,11 +179,11 @@ export function computeVerdict(snapshot: ConditionsSnapshot | null): Verdict {
   score += rain.delta;
   if (rain.reason) reasons.push(rain.reason);
 
-  const waterTemp = waterTempFactor(snapshot.now.seaSurfaceTempF);
+  const waterTemp = waterTempFactor(conditions.seaSurfaceTempF);
   score += waterTemp.delta;
   if (waterTemp.reason) reasons.push(waterTemp.reason);
 
-  const twilight = twilightReason(best.start, snapshot.sunrise, snapshot.sunset);
+  const twilight = twilightReason(best.start, onDayOf(best.start, snapshot.sunrise), onDayOf(best.start, snapshot.sunset));
   if (twilight) reasons.push(twilight);
 
   score = Math.max(5, Math.min(100, Math.round(score)));

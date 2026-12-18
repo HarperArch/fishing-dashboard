@@ -41,7 +41,7 @@ export function Help() {
 
       <Section id="scoring" icon={<House size={18} />} title="Home">
         <p>
-          The score card shows today's best fishing window — a 0-100% score and a label (Strong/Good/Slow),
+          The score card shows the best fishing window still ahead today, or tomorrow's once today's have passed — a 0-100% score and a label (Strong/Good/Slow),
           based on solunar timing (moon overhead/underfoot, moonrise/moonset), whether the tide is actively
           moving during that window, and current pressure/wind/rain/water temp. <strong>Tap the score card</strong> for
           an hour-by-hour breakdown of the next 24 hours instead of just the one recommended window.

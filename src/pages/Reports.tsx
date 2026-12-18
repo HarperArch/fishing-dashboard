@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import { useAppState } from '../context/AppState';
+import { parseDateKey } from '../lib/dates';
 import { REPORT_SOURCES } from '../lib/reportSources';
 import { useFishingReports, type RegionReport } from '../lib/useFishingReports';
 import { Card, Chip, Notice, PageHeader } from '../components/ui';
@@ -8,10 +9,6 @@ import { Card, Chip, Notice, PageHeader } from '../components/ui';
 function fmtDay(d: Date): string {
   return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
-
-// A date-only string parses as UTC midnight, which is the day before in
-// Florida, so pin it to local time.
-const fmtReportedOn = (date: string) => fmtDay(new Date(`${date}T00:00:00`));
 
 function RegionSummary({ report }: { report: RegionReport }) {
   return (
@@ -32,7 +29,7 @@ function RegionSummary({ report }: { report: RegionReport }) {
         <Card key={c.species}>
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-base font-semibold text-ink">{c.species}</h3>
-            <p className="shrink-0 text-xs text-ink-muted">Posted {fmtReportedOn(c.reportedOn)}</p>
+            <p className="shrink-0 text-xs text-ink-muted">Posted {fmtDay(parseDateKey(c.reportedOn))}</p>
           </div>
           <p className="mt-1.5 text-sm leading-relaxed text-ink">{c.detail}</p>
           <div className="mt-1">

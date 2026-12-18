@@ -4,6 +4,7 @@ import { Trash2, Trophy, Camera, Images, Pencil, Sparkles, Loader2, MapPin, Fish
 import { useAppState } from '../context/AppState';
 import { getSpeciesInfo } from '../lib/speciesData';
 import { getOfflineReg, OFFLINE_REGS_AS_OF } from '../lib/offlineRegs';
+import { parseDateKey, toDateKey } from '../lib/dates';
 import { haversineMiles } from '../lib/geo';
 import { preparePhoto } from '../lib/photo';
 import { useAuthedFetch } from '../lib/useAuthedFetch';
@@ -27,8 +28,8 @@ interface IdentifyResult {
   notes: string;
 }
 
-function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+function fmtDate(date: string): string {
+  return parseDateKey(date).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 // Handles both a regs-table id (current entries) and a legacy curated
@@ -68,7 +69,7 @@ const emptyForm = (defaultSpotId?: string): FormState => ({
   sizeInches: '',
   weightLbs: '',
   spotId: defaultSpotId ?? '',
-  date: new Date().toISOString().slice(0, 10),
+  date: toDateKey(new Date()),
   notes: '',
 });
 

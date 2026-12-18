@@ -77,7 +77,8 @@ export function HomeHero({
         </h1>
         {verdict.window && (
           <Chip icon={<Clock size={14} />} className="mt-3 bg-deep-950/65 text-sm text-ink backdrop-blur-md">
-            Best {formatWindow(verdict.window)}
+            Best {verdict.window.tomorrow && 'tomorrow '}
+            {formatWindow(verdict.window)}
           </Chip>
         )}
 
