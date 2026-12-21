@@ -28,10 +28,18 @@ const clerkAppearance = {
   },
 }
 
+// Clerk's default wording uses the name of the app in its dashboard. Setting it
+// here keeps the sign-in screens right whatever that is called.
+const APP_NAME = 'Reel-ality Check'
+const clerkLocalization = {
+  signIn: { start: { title: `Sign in to ${APP_NAME}`, titleCombined: `Continue to ${APP_NAME}` } },
+  signUp: { start: { titleCombined: `Continue to ${APP_NAME}` } },
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <ClerkProvider publishableKey={clerkPublishableKey} afterSignOutUrl="/" appearance={clerkAppearance}>
+      <ClerkProvider publishableKey={clerkPublishableKey} afterSignOutUrl="/" appearance={clerkAppearance} localization={clerkLocalization}>
         <AuthGate />
       </ClerkProvider>
     </BrowserRouter>
