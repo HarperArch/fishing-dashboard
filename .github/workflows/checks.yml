@@ -30,6 +30,9 @@ jobs:
       - run: npm run lint
       - name: Type-check the serverless functions
         run: npx tsc -p api/tsconfig.json
+      - name: Type-check the tests
+        run: npx tsc -p tests/tsconfig.json
+      - run: npm test
       # Includes the app's own type-check (tsc -b).
       - run: npm run build
 

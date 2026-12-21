@@ -79,6 +79,10 @@ Find your user id in the Clerk dashboard, or log it from `useUser()` in the app.
 5. Deploy by merging into the `uat` branch, which Vercel treats as production (see [Branches and releases](#branches-and-releases)). Pushing to `main` does not update the live app.
 6. Store every secret in Vercel as a **Sensitive** variable (it can't be read back after saving). Only the Clerk publishable key is safe to expose to the browser.
 
+### Tests
+
+`npm test` runs the logic tests in `tests/` (about a second): the weekly report job and its source checks, the daily AI limits, catch photo handling, the best-window logic and date handling. They use an in-memory Postgres and stand-ins for Clerk, Anthropic and Vercel Blob, so they never touch real data or spend money. The database tables are created from `scripts/migrate-db.mjs`, so a change to the code that the migration script doesn't match fails a test. The same tests run on every pull request.
+
 ### Branches and releases
 
 Nobody pushes to `main` or `uat` directly; both are protected on GitHub, and the rules apply to admins too.
