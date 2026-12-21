@@ -1,0 +1,49 @@
+name: Checks
+
+# Runs on every pull request into main or uat. Branch protection requires the
+# "Lint, type-check and build" job to pass before anything can be merged.
+on:
+  pull_request:
+    branches: [main, uat]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, type-check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Type-check the serverless functions
+        run: npx tsc -p api/tsconfig.json
+      # Includes the app's own type-check (tsc -b).
+      - run: npm run build
+
+  # Reported but not required, so a newly published advisory can't block
+  # unrelated work. Fails only on critical issues in what ships to users.
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm audit --omit=dev --audit-level=critical
