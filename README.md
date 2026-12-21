@@ -76,7 +76,18 @@ Find your user id in the Clerk dashboard, or log it from `useUser()` in the app.
    - `ANTHROPIC_API_KEY` — your Anthropic API key (console.anthropic.com), used only by the serverless function in `api/fishing-chat.ts`. It never reaches the browser.
    - `FISHIAL_CLIENT_ID` / `FISHIAL_CLIENT_SECRET` — from a developer account at portal.fishial.ai, used only by `api/identify-fish.ts`. Also never reaches the browser.
 4. Run the **Database setup** and **Auth setup** steps above (Neon, Blob, and Clerk integrations) if not already done — their env vars get added to the Vercel project automatically when provisioned. `VITE_CLERK_PUBLISHABLE_KEY` still needs adding by hand in Vercel's dashboard too (same Vite-vs-Next.js naming gotcha as local dev).
-5. Deploy. Every push to the main branch auto-deploys.
+5. Deploy by merging into the `uat` branch, which Vercel treats as production (see [Branches and releases](#branches-and-releases)). Pushing to `main` does not update the live app.
+6. Store every secret in Vercel as a **Sensitive** variable (it can't be read back after saving). Only the Clerk publishable key is safe to expose to the browser.
+
+### Branches and releases
+
+Nobody pushes to `main` or `uat` directly; both are protected on GitHub, and the rules apply to admins too.
+
+1. Make changes on a new branch and open a pull request into `main`. The **Lint, type-check and build** check (`.github/workflows/checks.yml`) must pass before it can be merged. Vercel also builds a preview of the branch.
+2. To release, open a pull request from `main` into `uat` and merge it once the check passes. `uat` is Vercel's production branch (Project Settings → Environments → Production → Branch Tracking), so this updates the live app and keeps the weekly report schedule running. Don't delete `main` when merging it.
+3. To add a real production branch later: create `production`, protect it the same way, and make it Vercel's production branch. `uat` then becomes a preview, which should first get its own database and Clerk settings, because every Vercel environment currently shares the live database, photo storage and sign-in.
+
+If you ever need an emergency override of the branch rules, relax them under the repo's Settings → Branches.
 
 ### Add to phone home screen
 
